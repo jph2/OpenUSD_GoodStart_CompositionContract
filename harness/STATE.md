@@ -1,5 +1,23 @@
 # Resume state
 
+## 2026-12-14 - First declarative assembly profile
+
+The [profile guide](../profiles/README.md) and YAML revision 0.1.0 describe
+one static assembly under Contract 0.3.1. The prose, scope of existing
+examples and contract version are unchanged. The comparison paper in
+USD_GoodStart Section 21 carries a snapshot alongside four illustrative
+research files. This repository owns the profile. The paper owns the
+comparisons. Review changes here before refreshing the snapshot.
+
+The five YAML files parsed with duplicate-key rejection. The local paper
+snapshot matched the profile byte for byte. All 154 earlier paper headings
+were preserved. Independent documentation review found no open issues with
+the selected rules, ownership, comparison labels or scope. The skill and
+managed installation matched at 0.3.1 after synchronization.
+
+The next decision is which fields remain common across project profiles.
+No loader, USD scene execution, Kit behavior or qualification is claimed.
+
 ## 2026-11-27 — CC-28 binding outputs and promotion (0.3.1)
 
 Jan approved adding the v17 research's write patterns to CC-28. Binding

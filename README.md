@@ -44,6 +44,14 @@ This work is informed by discussions around the **AOUSD Industrial and Engineeri
 
 For a concrete comparison, see Nandu Vellal's [Workcell Digital Twin](https://github.com/nAurava-Technologies/Workcell-DigitalTwin) project and [Naurava Technologies](https://www.naurava.com/). We propose evaluating the current workcell against this composition contract: what its structure could look like under the proposed paradigm, how its current approach differs, and which requirements should be adapted. The workcell project is likely to move to AOUSD's GitHub in the near future; this is an anticipated move, not a confirmed transfer or endorsement of this proposal.
 
+### Read a composition profile in YAML
+
+The [layered assembly profile](profiles/goodstart-layered-assembly.yaml)
+shows how three placements can share an asset while keeping generated
+transforms, selections and manual edits under separate owners.
+[Reading guide](profiles/README.md) explains the choices and unresolved
+project inputs. This is a draft data example under Contract 0.3.1.
+
 ## The contract is the eval
 
 Composition contracts define **what we want, why we want it, and how the result must behave**. They connect requirements to ownership, public interfaces, authoring rules and expected outcomes.

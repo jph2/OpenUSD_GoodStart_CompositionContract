@@ -50,7 +50,7 @@
     "CC-30"
   ],
   "files_sha256": {
-    "SKILL.md": "13b8de9ef67a4d43ceb10aa783586f0a2c70174463cb0f69843b707fc6c8a2b5",
+    "SKILL.md": "e5266a4885684077937592f084776612263c1735776b735f6c7884b02dcdc866",
     "agents/openai.yaml": "76a652a2202285ae4c78e46c94f126ed93a858dd3db38b4d46367b36b2653eca",
     "references/CompositionContract.md": "f30ee40d68419e7b305eaccaef25aa411165e7fe0a8452fde01163d0c4a657a5"
   }

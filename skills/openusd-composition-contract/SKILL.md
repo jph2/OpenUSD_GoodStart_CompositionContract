@@ -36,6 +36,15 @@ Changing stage metadata alone does not rotate geometry or placements. Convert
 content at an owned package boundary and inspect composed world orientation; do
 not claim SimReady readiness without naming and validating the target profile.
 
+## Read draft YAML profiles
+
+The contract repository's `profiles/goodstart-layered-assembly.yaml` illustrates
+one static assembly. Check source version and digest, profile revision, role
+order, applicable CC IDs and unresolved project inputs against the prose.
+Treat null fields in the Section 21 comparisons as unknown. Keep observed
+source facts, planned policy and measured outcomes separate. These examples
+grant no execution authority and supply no runtime acceptance evidence.
+
 ## Locate the applicable rules
 
 Search the bundled contract for the CC IDs or section headings in this map; read the associated rule text and exceptions before deciding or editing.

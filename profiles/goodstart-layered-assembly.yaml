@@ -1,0 +1,101 @@
+# GoodStart design example. Read as data only. No execution or publication authority.
+format: "composition-profile/0.1"
+id: goodstart.layered-assembly
+revision: "0.1.0"
+status: draft
+kind: project_profile
+comparison_label: "OpenUSD GoodStart Composition Contract project/sample set 0.2.0 — nested scene and assembly authoring"
+source:
+  title: OpenUSD GoodStart Composition Contract
+  version: "0.3.1"
+  document: "https://github.com/jph2/OpenUSD_GoodStart_CompositionContract/blob/cb19d70382eb363ace42eaa85d918e345d4cde30/CompositionContract.md"
+  sha256_lf_utf8: ef0cfa7412e31132267c7285f7205e50c456eb52afc133a040858a4e7c5523e2
+scope:
+  unit: scene
+  purpose: Place repeated assets, configure public options and preserve manual work across regeneration.
+  consumer: Omniverse Kit
+  mode: static_authoring
+  excluded: [simulation_readiness, live_control, animation, bulk_repair]
+composition:
+  scaffold: start_full_then_retain_required_roles
+  entrypoint: "SceneROOT_<Purpose>.usda"
+  asset_entrypoints:
+    leaf: "<Name>.usda"
+    composed: "AssetROOT_<Name>.usda"
+    require: [declared_prim, prim_type, units, up_axis, origin, dependencies, public_controls, fitness, exclusions]
+  arcs:
+    placement: reference
+    target: published_asset_interface
+    payload: asset_owned_only_if_deferred_loading_required
+    discovery: public_choices_above_payload
+    instancing: explicit_per_occurrence
+    keep_editable: [independently_edited_descendants, control_hierarchies]
+    require_before_instancing: [shared_implementation, compatible_edits, consumer_evidence]
+  # Relative strength between work layers only. Filter out unused roles.
+  sublayers_strong_to_weak: [opinion, identity, transforms, variants, geometry]
+  preserve_template: [world_identity, environment, render_settings, viewport, kit_metadata]
+  root_owns: [stage_metadata, sublayer_assembly, kit_authoring_target_metadata]
+  omit_unused_roles: true
+  default_edit_role: opinion
+  roles:
+    opinion:
+      file: "050_OPINION_LYR/OpinLYR_Scene<SceneName>.usda"
+      owner: scene_author
+      context: manual
+      fields: [manual_public_selections, explicit_working_adjustments]
+      update: preserve
+    identity:
+      file: "040_DATA_LYR/Data/IdentityLyr.usda"
+      owner: identity_steward
+      context: occurrence
+      fields: [occurrence_ids, approved_external_mappings]
+      update: reconcile_with_authority
+    transforms:
+      file: "020_BASE_LYR/TransLyr.usda"
+      owner: placement_producer
+      context: ordinary_placement
+      fields: [placement_transform, placement_op_order]
+      update: regenerate_owned_fields
+    variants:
+      file: "020_BASE_LYR/VariLyr.usda"
+      owner: configuration_producer
+      context: generated_configuration
+      fields: [generated_public_selections, scene_scenario_branches]
+      update: regenerate_owned_fields
+    geometry:
+      file: "020_BASE_LYR/GeoLyr.usda"
+      owner: assembly_producer
+      context: scene_structure
+      fields: [hierarchy, typed_mounts, asset_arcs]
+      update: regenerate_owned_fields
+  asset_owned: [intrinsic_transforms, geometry_content, materials, variant_implementations]
+  conflict_policy:
+    default: reject_undeclared_overlap
+    manual_vs_generated: require_single_active_owner_per_selection
+    scenario_controlled: reject_masking_local_opinions
+    scenario_placement: require_explicit_promotion_and_recovery_before_switch
+    independent_configuration: require_separate_profile_with_declared_config_layer_strength
+identity:
+  distinguish: [source_id, asset_definition_id, occurrence_id, physical_instance_id, prim_path]
+  reconcile_by: [authority, scope, occurrence_id]
+  invalid_identity_keys: [display_name, prim_path, filename, transform]
+  unresolved: block_publication
+regeneration:
+  require: [source_revision, output_revision, owning_process, mapping_authority, dependency_closure, target_profile]
+  compare: [added, changed, missing, conflicting, unresolved]
+  replace_only: declared_generated_contributions
+  protect: [native_source, imported_usd, downstream_layers, unrelated_opinions]
+  require_before_replacement: [revision_comparison, resolved_mappings, authorization, recovery_plan]
+  on_conflict: stop_and_report
+  session: transient_until_explicit_save
+  kit: preserve_declared_viewport_environment_render_and_edit_target
+evaluation:
+  required_inputs: [resolved_names, role_owners, mount_paths, input_schema, occurrence_map, units, up_axis, origin, usd_version, kit_build, resolver, load_rules, variant_selections, session_state, time_range]
+  checks:
+    - {id: interface, rules: [CC-00, CC-04, CC-05, CC-05a, CC-26], expect: Selected asset interfaces resolve with public controls discoverable under declared load rules.}
+    - {id: placement, rules: [CC-02, CC-05b, CC-05c, CC-06, CC-27], expect: Distinct coincident occurrences retain their identities and expected world transforms.}
+    - {id: configuration, rules: [CC-08, CC-08a, CC-23], expect: Each scenario controls its intended fields without a stronger local opinion masking it.}
+    - {id: ownership, rules: [CC-01, CC-13, CC-17, CC-20, CC-21], expect: Inspect authored fields and variant contexts at their declared owners after reopening.}
+    - {id: regeneration, rules: [CC-25, CC-27, CC-29], expect: A shared revision reaches all linked occurrences while a placement edit affects only its owner and downstream work survives.}
+    - {id: target, rules: [CC-01, CC-11, CC-12], expect: Reopen in the named Kit build and verify the edit target and preserved presentation settings.}
+  evidence: pending

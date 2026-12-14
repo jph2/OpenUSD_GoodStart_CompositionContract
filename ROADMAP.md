@@ -14,6 +14,11 @@ The USD-aware author records a default-entrypoint read-back; full variant, reloc
 
 ## 3. Deterministic read-only core
 
+The [first YAML example](profiles/README.md) records one static assembly
+profile under Contract 0.3.1. Next compare a second ownership model and
+agree required fields, unresolved-value behavior and compatibility before
+implementing a reader. Profile loading and evaluation remain planned.
+
 Implement DT-01 through DT-03 and reporting portions of DT-09. Agree machine-readable profile and finding schemas. First useful outcome: explain an authored opinion, owner, variant context and conflict without modifying the stage.
 
 ## 4. Repair planning and evidence
