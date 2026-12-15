@@ -68,6 +68,12 @@ Search the bundled contract for the CC IDs or section headings in this map; read
 
 Identify whether the task requests explanation, design, inspection, authoring or repair. Use the existing project profile where supplied; otherwise record the proposed purpose, source revisions, consumer/runtime, supported configurations and expected behavior. Applying this skill does not by itself authorize a scene migration or a shared-source edit.
 
+When explaining the composition ontology, trace one concrete occurrence from
+its scoped ID to the shared definition and the property in question. Separate
+the relationship from the rule for who may edit it and the evidence required
+after reopening. Treat the README diagram as an interpretation of CC-13,
+CC-20/21 and CC-27/28. It grants no edit authority or validation result.
+
 For each relevant contribution, determine:
 
 - **Owner:** library, source asset, reusable assembly, scene occurrence or installation, with an explicit authority such as PLM/BOM, project requirement or responsible team.

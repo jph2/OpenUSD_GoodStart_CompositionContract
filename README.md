@@ -52,6 +52,71 @@ transforms, selections and manual edits under separate owners.
 [Reading guide](profiles/README.md) explains the choices and unresolved
 project inputs. This is a draft data example under Contract 0.3.1.
 
+### The composition ontology
+
+**The OpenUSD GoodStart Composition Contract defines a domain ontology for
+composition, ownership and identity, together with the governance and
+validation rules required to apply it.**
+
+An ontology describes the kinds of things in a domain, their properties and
+the relationships between them. Here the domain is **how we compose a
+digital twin**. A robotics ontology might describe how a joint connects two
+links. Our question is different. If three placements share one robot
+definition, who owns a change to the middle robot’s position? The same question fits a scene with two
+cubes. Follow `Cube02` to its shared definition and its own occurrence ID.
+
+```mermaid
+flowchart TB
+    accTitle: How one cube relates to its shared asset and its placement
+    accDescr: The scene contains Cube02, which references Cube.usda and has a distinct occurrence ID. A binding can use that ID to address a property. The scene owns the placement, and the transform layer supplies the base value.
+    Assembly["Scene or assembly"] -->|contains| Occurrence["Occurrence<br/>Cube02"]
+    Occurrence -->|references| Asset["Asset definition<br/>Cube.usda"]
+    Asset -->|exposes| Interface["Public interface"]
+    Occurrence -->|has| Identity["Occurrence ID"]
+    Authority -->|governs| Identity
+    Binding["Optional binding"] -->|targets via| Identity
+    Binding -->|addresses| Property["Property<br/>Translation"]
+    Property -->|receives| Contribution["Authored value"]
+    Contribution -->|belongs to| Owner["Semantic owner<br/>Scene"]
+    Contribution -->|has| Role["Technical role<br/>Transform"]
+    Layer["Base layer<br/>TransLyr"] -->|fulfils| Role
+```
+
+Read each arrow as a statement about meaning. The diagram shows one
+occurrence-scoped binding. Its authority and scope give the ID meaning.
+For each contribution, ask two independent questions.
+**Who owns the decision?** **What technical role does the value serve?** A scene and a reusable
+assembly can both own transforms at different scopes.
+
+| Part of the contract | What it tells us |
+| --- | --- |
+| **Semantics** | An asset definition is reusable. An occurrence is one use of it. A physical machine may have a separate serial number. A prim path locates a prim in a particular scene namespace. [CC-27](CompositionContract.md#23-identity-and-composable-bindings) |
+| **Taxonomy** | Geometry, transforms, materials, variants and identity are roles. A profile chooses the roles it needs. Several roles can share a file. [CC-20](CompositionContract.md#17-layer-role-catalogue) |
+| **Ontology** | An assembly contains occurrences. Each can refer to a shared asset. A binding can resolve an occurrence by authority, scope and ID, then address a property under stated conditions. [CC-27 and CC-28](CompositionContract.md#23-identity-and-composable-bindings) |
+| **Governance** | Determine the owner and the meaning of the change before choosing an edit target. A placement edit needs the appropriate scene or assembly scope. Editing the shared definition changes the scope of the decision. [CC-13](CompositionContract.md#11-rightful-ownership-across-nested-assets) and [CC-21](CompositionContract.md#18-rig-animation-and-transform-ownership) |
+| **Validation** | Reopen the result and compare identities, world transforms and authored changes against the intended scope. The [draft profile](profiles/goodstart-layered-assembly.yaml) lists proposed checks and the evidence still needed. |
+
+**Try the distinction on two cubes.** In [the example scene](examples/01_LayeredScene/README.md),
+[GeoLyr](examples/01_LayeredScene/020_BASE_LYR/GeoLyr.usda) references
+`Cube.usda` twice. [IdentityLyr](examples/01_LayeredScene/040_DATA_LYR/Data/IdentityLyr.usda)
+records `example-01/Cube01` and `example-01/Cube02`.
+[TransLyr](examples/01_LayeredScene/020_BASE_LYR/TransLyr.usda) supplies
+their separate base placements. The [scene’s Opinion layer](examples/01_LayeredScene/050_OPINION_LYR/OpinLYR_SceneExample.usda)
+holds working edits. Ask to move just `Cube02` by +50 cm on the
+scene’s X axis. Success means that only its placement changes, both IDs
+survive and the shared cube stays untouched. This is a proposed exercise.
+The binding relationships in the diagram describe the wider contract.
+
+**How formal is it?** The rules express the ontology in prose. The draft
+YAML profile makes some relationships and constraints machine-readable.
+The [W3C OWL primer](https://www.w3.org/TR/owl2-primer/) describes one way
+to formalize meaning. [SHACL](https://www.w3.org/TR/shacl/) describes how
+to check RDF graphs against constraints. This project implements neither
+an OWL ontology nor a SHACL validator. Checking composed USD behaviour
+still requires evidence from the stage and the intended application.
+
+[Compare the implicit ontologies of four asset structures in Section 21](https://github.com/jph2/USD_GoodStart/blob/main/WIP_Docs/LAYER_ORDER_REFERENCES_RESEARCH.md#21-quick-comparison-kitchen-set-dsx-asset-structure-30-and-composition-contracts-020).
+
 ## The contract is the eval
 
 Composition contracts define **what we want, why we want it, and how the result must behave**. They connect requirements to ownership, public interfaces, authoring rules and expected outcomes.

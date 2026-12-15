@@ -1,5 +1,27 @@
 # Resume state
 
+## 2026-12-15 - Composition ontology and ownership
+
+The [README](../README.md#the-composition-ontology) explains how CC-13,
+CC-20/21 and CC-27/28 relate an occurrence, a shared asset, an identity,
+a property, its semantic owner and its technical role. The two cubes in
+LayeredScene illustrate the distinction. The optional binding describes the
+wider proposal. The 50 cm move is an exercise, with no scene change or
+runtime result. The contract still owns the rules at 0.3.1 and the draft
+profile remains at 0.1.0.
+
+This is a reading of the proposal. The local authority lookup for “ontology”
+found no literal match in the accepted AOUSD Core, Pixar manual or full
+Pixar snapshots. The README cites W3C background separately. No OWL export,
+SHACL validation, general USD enforcement or Kit acceptance is claimed.
+
+The maintained skill now distinguishes a relationship, edit authority and
+verification. Its existing UI description still covers the work. The sync
+tool refreshed the manifest and local installation. Its follow-up check
+reported zero stale files in either copy at 0.3.1. The ontology diagram
+matches the local AI Quickstart example, and the USD_GoodStart comparison
+retains its Section 21 link. No new contract requirements were introduced.
+
 ## 2026-12-14 - First declarative assembly profile
 
 The [profile guide](../profiles/README.md) and YAML revision 0.1.0 describe
