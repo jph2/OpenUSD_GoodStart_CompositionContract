@@ -1,5 +1,84 @@
 # Resume state
 
+## 2026-12-22 — First headless contract checker (tools/contract_check.py 0.1.0)
+
+Task from the TutorialBuilder 6.1 session: the deck names "your own rules: the
+team contract as checks" as a fourth validator family after usdchecker,
+usd-validate and simready-validate; the contract said automated enforcement is
+not implemented. New `tools/contract_check.py` 0.1.0, read-only, usd-core 26.08,
+14 rules CCK-01..51 over CC-04/05/20/26/27/31/32. Rule table, severity
+model, exit codes and the decision record are in `TOOLING_REQUIREMENTS.md`
+"Contract checker 0.1.0".
+
+Decision: standalone usd-core module, not custom `usd-validate` rules (DT-08 core,
+profile and layer-graph input, 0/1/2 exit codes, no unverified dependency). Rule
+functions keep usd-validate's reporting shape so a `BaseRule` adapter can follow;
+it is not written. usd-validate facts (1.24.0, successor of
+omniverse-asset-validator, BaseRule/@register_rule/_AddFailedCheck) were read on
+its PyPI and docs pages; it was not installed or run.
+
+"Scene root not `/World`" was requested, but CC-31 and the CC-01 template
+exception allow `/World` (and Jan's memory note says not to change the contract
+unasked). It is therefore CCK-11, a profile convention with policy
+off/advise/require, default advise, never a contract finding.
+
+Results (evidence in `harness/evidence/contract_check_2026-12-22/`):
+Essentials PASS, exit 0, 0 reject, 0 fix, 2 advice (/World). LayeredScene
+FAIL, exit 1, 1 reject (CCK-50: `ContentsLyr` in DisplayPairLofted is no
+catalogue role), 0 fix, 13 advice (12 x /World, `Environment.usda` sublayer
+without role name). Repeat runs byte-identical. Negative checks on mutated
+scratch copies (not kept) hit every rule except CCK-51 rejects and the CCK-10
+single-root fix; the stage limit and a missing profile exit 2. No Kit run; no
+example or profile was changed.
+
+Version stays 0.4.0: no requirement changed. The Status sentence "Automated
+enforcement is not implemented" now names the checker's limited coverage
+(editorial). README gained one sentence; SKILL.md gained one inspection
+paragraph (how to run it, severities, coverage limits, /World convention); UI
+metadata unchanged. `python tools/sync_composition_skill.py --install` updated
+2 repo files (reference, source.json) and 3 installed files at
+`C:\Users\jhalu\.codex\skills\openusd-composition-contract`; `--check --install`
+then reported 0 stale files in both at 0.4.0. Nothing committed.
+
+Open: Jan decides on `ContentsLyr` (catalogue role, profile `extra_roles` or
+rename) and on the scene-root convention for the examples; `usd-validate`
+adapter; CC-33 ports, occurrence-label contradictions, `cc:role` metadata
+consistency (examples mix `Opinion`/`OpinionLyr`, DATA sublayers tagged
+`DataLyr`), unselected variant contexts, transform/opinion ownership rules
+(CC-02/17-21); applying `fix` findings stays with a future DT-05/06 repair tool.
+
+## 2026-12-22 — Capability groups mapped to roles (informative, 0.4.0)
+
+Jan asked for a bridge to TutorialBuilder unit 6.1, which teaches five
+capability layers on one asset ("one capability, one layer, one owner").
+Added the informative subsection *Capability groups (informative)* at CC-20,
+after the role catalogue and before §18: a table mapping Visual & appearance,
+Physics & perception, System & process, Lifecycle & identity and Live control &
+OT to roles and owning scopes, a note on the roles outside the groups, and a
+terminology paragraph (SimReady "capabilities", Learn OpenUSD "workstreams",
+ASWF WG layer division). One sentence in the revision-scope paragraph points
+to it. Three sources recorded in `harness/SOURCES.md`; their quoted wording was
+re-checked on the live pages on 2026-12-22.
+
+Corrections against the contract while mapping: the outward source ID lives on
+the asset root in the CC-27 storage, not in PropertiesLyr; binding declarations
+sit beside the package (CC-28), not in ConnectionsLyr or DataLyr; FMUs split by
+scope under CC-30 (type model at the asset, parameter sets and I/O maps in
+DATA, wiring at assembly/scene); solver results go to SimLyr; perception still
+needs declared owners for calibration and sensor-facing materials (§21).
+
+Version stays 0.4.0: an informative mapping with no new requirement, an
+editorial addition under AGENTS.md versioning (precedent: 0.2.4/0.2.5
+clarifications, 2026-12-15 ontology entry). Skill: one section-map row and one
+invariant ("map a capability group to its roles; never invent a capability
+layer type or a new role"); UI metadata unchanged. `python
+tools/sync_composition_skill.py --install` updated 2 repo files (reference,
+source.json) and 3 installed files at `C:\Users\jhalu\.codex\skills\
+openusd-composition-contract`; `--check --install` then reported 0 stale files
+in both at 0.4.0. No USD, Kit or other test ran. TutorialBuilder was not edited.
+Open: unit 6.1 may cite this subsection; a project profile could record its own
+group cut if it differs.
+
 ## 2026-12-22 — Examples brought in line with CC-31/32/27
 
 Jan asked to adapt the example scenes. New bounded tool

@@ -1,0 +1,497 @@
+{
+  "report_schema": "cc-check-report/0.1",
+  "inputs": {
+    "checker": {
+      "file": "tools/contract_check.py",
+      "version": "0.1.0",
+      "sha256": "0d13286464914feb32c0f8800ebac68884fb9429b24cd8151491570c10771b22"
+    },
+    "contract": {
+      "file": "CompositionContract.md",
+      "version": "0.4.0",
+      "ruleset_pinned_to": "0.4.0"
+    },
+    "usd_version": "0.26.8",
+    "resolver": "Ar default resolver, no resolver context; relative package paths",
+    "package": "examples/01_LayeredScene",
+    "profile": {
+      "file": "examples/01_LayeredScene/_contracts/profile.json",
+      "id": "CC-EXAMPLE-01/0.1.1",
+      "sha256": "e434c82fb9a73576fc0f79a6363ec19d586e16c861ac19669f6db4898a96b1b8"
+    },
+    "options": {
+      "scene_root_policy": "advise",
+      "extra_roles": [],
+      "resource_layers": []
+    },
+    "load_rules": "LoadAll; payload-kind rule also opens LoadNone",
+    "variants": "saved selections only; other variant contexts not evaluated",
+    "session_layer": "none authored",
+    "time": "default time only",
+    "scene_entrypoints": [
+      {
+        "file": "examples/01_LayeredScene/SceneROOT_Example.usda",
+        "sha256": "d78b548e768066a4141821dae76a6b03719c8c0a6c988390e210929133619723"
+      },
+      {
+        "file": "examples/01_LayeredScene/SceneROOT_Instanced.usda",
+        "sha256": "191b4adeeb3dc3575bc419540ec450001286d0437cb73012dcf9bd3ef45b9ab1"
+      },
+      {
+        "file": "examples/01_LayeredScene/SceneROOT_Instanced_Rings.usda",
+        "sha256": "366805bffa4d21407b9e80cc825b260182a5a559ee8216e7280db2d508ccd766"
+      },
+      {
+        "file": "examples/01_LayeredScene/SceneROOT_Instanced_Spiral.usda",
+        "sha256": "4a32c2aa559160c2d40a926f647154b8e0efcf84a656524af6d13b578891ed41"
+      },
+      {
+        "file": "examples/01_LayeredScene/SceneROOT_Instanced_Wave.usda",
+        "sha256": "321f354240d1e65710299bc3f3225f77a3edd74d83f9b4827d8d7ea063a2d8e1"
+      },
+      {
+        "file": "examples/01_LayeredScene/SceneROOT_Lofted.usda",
+        "sha256": "4c3312dabbde53283021cb02c545f862026ce86d5e3871abb6d21bed91a024c5"
+      },
+      {
+        "file": "examples/01_LayeredScene/SceneROOT_Manual.usda",
+        "sha256": "637a5f6afc811ac2906efe71176d6bdc18904e089d9c99835f3594231b5ff7d3"
+      },
+      {
+        "file": "examples/01_LayeredScene/SceneROOT_MaskedSelection.usda",
+        "sha256": "2c7d8a36f766ef0c48298ecf88e1443b6263b83a25b62972622de655fcb18af3"
+      },
+      {
+        "file": "examples/01_LayeredScene/SceneROOT_MaskedSize.usda",
+        "sha256": "59782d15c532e3e1c2a6f941df6a53358e05c2daa06b0c94a7e5e5400041ccdb"
+      },
+      {
+        "file": "examples/01_LayeredScene/SceneROOT_MotionGraphics.usda",
+        "sha256": "56756a9903e033d1967d87803d02639d2b0885366f2587b30e4860b256cc482e"
+      },
+      {
+        "file": "examples/01_LayeredScene/SceneROOT_Scenarios.usda",
+        "sha256": "b745be42c2dee38175743931f344cbb9aac8232a1cc8a56003f68613a7a0148b"
+      },
+      {
+        "file": "examples/01_LayeredScene/SceneROOT_STARTER.usda",
+        "sha256": "97836c99b63c976b4a18cdb8812f2cbe583043c30c08adfa900331e97fff2505"
+      }
+    ],
+    "asset_entrypoints": [
+      {
+        "file": "examples/01_LayeredScene/010_ASS_USD/Assemblies/DisplayPairLofted/AssetROOT_DisplayPairLofted.usda",
+        "sha256": "182a98d48a2a56806c09b06d9404cce78bb31e664d0fccced22fbc29026eaa1f"
+      },
+      {
+        "file": "examples/01_LayeredScene/010_ASS_USD/Assemblies/DisplayPair/AssetROOT_DisplayPair.usda",
+        "sha256": "742c7ba98df1a622ef8e5ecba1eed7c7fd5572d0cb1d5b18330a1b673a7dce21"
+      },
+      {
+        "file": "examples/01_LayeredScene/010_ASS_USD/AssetROOT_ConeLofted.usda",
+        "sha256": "44ba1424aaa17d85f5ed3d254da6fac1582540e1e883da2e0c1281c203e7a611"
+      },
+      {
+        "file": "examples/01_LayeredScene/010_ASS_USD/AssetROOT_CubeLofted.usda",
+        "sha256": "45fd791b84fbd7dabbbb6f3808fb6089c0a04aa9907a2c22a88a8681962c76f3"
+      },
+      {
+        "file": "examples/01_LayeredScene/010_ASS_USD/Cone.usda",
+        "sha256": "d68e235ae7248458ffe165f2a12d12023ed5e8492ba03c206e56abbfaaca092b"
+      },
+      {
+        "file": "examples/01_LayeredScene/010_ASS_USD/Cube.usda",
+        "sha256": "e9275695a1805a047748675fe70518d002917bce8af9c312bee4daecbce4d39f"
+      }
+    ]
+  },
+  "rules": [
+    {
+      "id": "CCK-01",
+      "cc": [
+        "CC-04",
+        "section 9"
+      ],
+      "scope": "both",
+      "title": "Entrypoint composes without composition errors"
+    },
+    {
+      "id": "CCK-10",
+      "cc": [
+        "CC-04"
+      ],
+      "scope": "both",
+      "title": "Default prim is set and valid"
+    },
+    {
+      "id": "CCK-11",
+      "cc": [
+        "CC-31",
+        "CC-26"
+      ],
+      "scope": "scene",
+      "title": "Scene root named after the scene (profile convention)"
+    },
+    {
+      "id": "CCK-12",
+      "cc": [
+        "CC-04"
+      ],
+      "scope": "both",
+      "title": "metersPerUnit authored and equal to the profile"
+    },
+    {
+      "id": "CCK-13",
+      "cc": [
+        "CC-04"
+      ],
+      "scope": "both",
+      "title": "upAxis authored and equal to the profile"
+    },
+    {
+      "id": "CCK-20",
+      "cc": [
+        "CC-31"
+      ],
+      "scope": "scene",
+      "title": "Top-level scene prim is assembly or group"
+    },
+    {
+      "id": "CCK-21",
+      "cc": [
+        "CC-31"
+      ],
+      "scope": "asset",
+      "title": "Asset root kind: component for a leaf, assembly when it holds models"
+    },
+    {
+      "id": "CCK-22",
+      "cc": [
+        "CC-31"
+      ],
+      "scope": "both",
+      "title": "Contiguous model hierarchy: every parent of a model is group-kind"
+    },
+    {
+      "id": "CCK-23",
+      "cc": [
+        "CC-31"
+      ],
+      "scope": "both",
+      "title": "Consumers do not repeat or override a referenced asset's kind"
+    },
+    {
+      "id": "CCK-24",
+      "cc": [
+        "CC-31",
+        "CC-05"
+      ],
+      "scope": "both",
+      "title": "Kind readable above a payload while unloaded"
+    },
+    {
+      "id": "CCK-30",
+      "cc": [
+        "CC-32"
+      ],
+      "scope": "asset",
+      "title": "Class labels on the asset root in each declared taxonomy"
+    },
+    {
+      "id": "CCK-40",
+      "cc": [
+        "CC-27"
+      ],
+      "scope": "asset",
+      "title": "Source identity in assetInfo on the asset root (provisional storage)"
+    },
+    {
+      "id": "CCK-50",
+      "cc": [
+        "CC-20"
+      ],
+      "scope": "package",
+      "title": "Role layer names come from the role catalogue"
+    },
+    {
+      "id": "CCK-51",
+      "cc": [
+        "CC-26"
+      ],
+      "scope": "package",
+      "title": "Entrypoint file names: SceneROOT_, AssetROOT_ or a plain leaf name"
+    }
+  ],
+  "summary": {
+    "stages_checked": 18,
+    "findings": 14,
+    "reject": 1,
+    "fix": 0,
+    "advice": 13,
+    "result": "fail"
+  },
+  "findings": [
+    {
+      "rule": "CCK-50",
+      "cc": [
+        "CC-20"
+      ],
+      "severity": "reject",
+      "prim": "",
+      "layer": "examples/01_LayeredScene/010_ASS_USD/Assemblies/DisplayPairLofted/020_BASE_LYR/ContentsLyr.usda",
+      "message": "\"ContentsLyr\" is not in the role catalogue (CC-20 table, CC-01 file table, section 19 DATA); declare it in the profile or rename it with its arcs and lock metadata",
+      "evidence": {
+        "reached_by": [
+          "examples/01_LayeredScene/010_ASS_USD/Assemblies/DisplayPairLofted/AssetROOT_DisplayPairLofted.usda"
+        ]
+      },
+      "fix": null,
+      "entrypoints": []
+    },
+    {
+      "rule": "CCK-11",
+      "cc": [
+        "CC-31",
+        "CC-26"
+      ],
+      "severity": "advice",
+      "prim": "/World",
+      "layer": "examples/01_LayeredScene/SceneROOT_Example.usda",
+      "message": "scene root is /World; the convention names it after the scene. CC-31 and the CC-01 template exception allow /World, so this is a profile convention, not a contract rule. A rename is a namespace edit (CC-27): no safe fix",
+      "evidence": {
+        "policy": "advise"
+      },
+      "fix": null,
+      "entrypoints": [
+        "examples/01_LayeredScene/SceneROOT_Example.usda"
+      ]
+    },
+    {
+      "rule": "CCK-11",
+      "cc": [
+        "CC-31",
+        "CC-26"
+      ],
+      "severity": "advice",
+      "prim": "/World",
+      "layer": "examples/01_LayeredScene/SceneROOT_Instanced.usda",
+      "message": "scene root is /World; the convention names it after the scene. CC-31 and the CC-01 template exception allow /World, so this is a profile convention, not a contract rule. A rename is a namespace edit (CC-27): no safe fix",
+      "evidence": {
+        "policy": "advise"
+      },
+      "fix": null,
+      "entrypoints": [
+        "examples/01_LayeredScene/SceneROOT_Instanced.usda"
+      ]
+    },
+    {
+      "rule": "CCK-11",
+      "cc": [
+        "CC-31",
+        "CC-26"
+      ],
+      "severity": "advice",
+      "prim": "/World",
+      "layer": "examples/01_LayeredScene/SceneROOT_Instanced_Rings.usda",
+      "message": "scene root is /World; the convention names it after the scene. CC-31 and the CC-01 template exception allow /World, so this is a profile convention, not a contract rule. A rename is a namespace edit (CC-27): no safe fix",
+      "evidence": {
+        "policy": "advise"
+      },
+      "fix": null,
+      "entrypoints": [
+        "examples/01_LayeredScene/SceneROOT_Instanced_Rings.usda"
+      ]
+    },
+    {
+      "rule": "CCK-11",
+      "cc": [
+        "CC-31",
+        "CC-26"
+      ],
+      "severity": "advice",
+      "prim": "/World",
+      "layer": "examples/01_LayeredScene/SceneROOT_Instanced_Spiral.usda",
+      "message": "scene root is /World; the convention names it after the scene. CC-31 and the CC-01 template exception allow /World, so this is a profile convention, not a contract rule. A rename is a namespace edit (CC-27): no safe fix",
+      "evidence": {
+        "policy": "advise"
+      },
+      "fix": null,
+      "entrypoints": [
+        "examples/01_LayeredScene/SceneROOT_Instanced_Spiral.usda"
+      ]
+    },
+    {
+      "rule": "CCK-11",
+      "cc": [
+        "CC-31",
+        "CC-26"
+      ],
+      "severity": "advice",
+      "prim": "/World",
+      "layer": "examples/01_LayeredScene/SceneROOT_Instanced_Wave.usda",
+      "message": "scene root is /World; the convention names it after the scene. CC-31 and the CC-01 template exception allow /World, so this is a profile convention, not a contract rule. A rename is a namespace edit (CC-27): no safe fix",
+      "evidence": {
+        "policy": "advise"
+      },
+      "fix": null,
+      "entrypoints": [
+        "examples/01_LayeredScene/SceneROOT_Instanced_Wave.usda"
+      ]
+    },
+    {
+      "rule": "CCK-11",
+      "cc": [
+        "CC-31",
+        "CC-26"
+      ],
+      "severity": "advice",
+      "prim": "/World",
+      "layer": "examples/01_LayeredScene/SceneROOT_Lofted.usda",
+      "message": "scene root is /World; the convention names it after the scene. CC-31 and the CC-01 template exception allow /World, so this is a profile convention, not a contract rule. A rename is a namespace edit (CC-27): no safe fix",
+      "evidence": {
+        "policy": "advise"
+      },
+      "fix": null,
+      "entrypoints": [
+        "examples/01_LayeredScene/SceneROOT_Lofted.usda"
+      ]
+    },
+    {
+      "rule": "CCK-11",
+      "cc": [
+        "CC-31",
+        "CC-26"
+      ],
+      "severity": "advice",
+      "prim": "/World",
+      "layer": "examples/01_LayeredScene/SceneROOT_Manual.usda",
+      "message": "scene root is /World; the convention names it after the scene. CC-31 and the CC-01 template exception allow /World, so this is a profile convention, not a contract rule. A rename is a namespace edit (CC-27): no safe fix",
+      "evidence": {
+        "policy": "advise"
+      },
+      "fix": null,
+      "entrypoints": [
+        "examples/01_LayeredScene/SceneROOT_Manual.usda"
+      ]
+    },
+    {
+      "rule": "CCK-11",
+      "cc": [
+        "CC-31",
+        "CC-26"
+      ],
+      "severity": "advice",
+      "prim": "/World",
+      "layer": "examples/01_LayeredScene/SceneROOT_MaskedSelection.usda",
+      "message": "scene root is /World; the convention names it after the scene. CC-31 and the CC-01 template exception allow /World, so this is a profile convention, not a contract rule. A rename is a namespace edit (CC-27): no safe fix",
+      "evidence": {
+        "policy": "advise"
+      },
+      "fix": null,
+      "entrypoints": [
+        "examples/01_LayeredScene/SceneROOT_MaskedSelection.usda"
+      ]
+    },
+    {
+      "rule": "CCK-11",
+      "cc": [
+        "CC-31",
+        "CC-26"
+      ],
+      "severity": "advice",
+      "prim": "/World",
+      "layer": "examples/01_LayeredScene/SceneROOT_MaskedSize.usda",
+      "message": "scene root is /World; the convention names it after the scene. CC-31 and the CC-01 template exception allow /World, so this is a profile convention, not a contract rule. A rename is a namespace edit (CC-27): no safe fix",
+      "evidence": {
+        "policy": "advise"
+      },
+      "fix": null,
+      "entrypoints": [
+        "examples/01_LayeredScene/SceneROOT_MaskedSize.usda"
+      ]
+    },
+    {
+      "rule": "CCK-11",
+      "cc": [
+        "CC-31",
+        "CC-26"
+      ],
+      "severity": "advice",
+      "prim": "/World",
+      "layer": "examples/01_LayeredScene/SceneROOT_MotionGraphics.usda",
+      "message": "scene root is /World; the convention names it after the scene. CC-31 and the CC-01 template exception allow /World, so this is a profile convention, not a contract rule. A rename is a namespace edit (CC-27): no safe fix",
+      "evidence": {
+        "policy": "advise"
+      },
+      "fix": null,
+      "entrypoints": [
+        "examples/01_LayeredScene/SceneROOT_MotionGraphics.usda"
+      ]
+    },
+    {
+      "rule": "CCK-11",
+      "cc": [
+        "CC-31",
+        "CC-26"
+      ],
+      "severity": "advice",
+      "prim": "/World",
+      "layer": "examples/01_LayeredScene/SceneROOT_STARTER.usda",
+      "message": "scene root is /World; the convention names it after the scene. CC-31 and the CC-01 template exception allow /World, so this is a profile convention, not a contract rule. A rename is a namespace edit (CC-27): no safe fix",
+      "evidence": {
+        "policy": "advise"
+      },
+      "fix": null,
+      "entrypoints": [
+        "examples/01_LayeredScene/SceneROOT_STARTER.usda"
+      ]
+    },
+    {
+      "rule": "CCK-11",
+      "cc": [
+        "CC-31",
+        "CC-26"
+      ],
+      "severity": "advice",
+      "prim": "/World",
+      "layer": "examples/01_LayeredScene/SceneROOT_Scenarios.usda",
+      "message": "scene root is /World; the convention names it after the scene. CC-31 and the CC-01 template exception allow /World, so this is a profile convention, not a contract rule. A rename is a namespace edit (CC-27): no safe fix",
+      "evidence": {
+        "policy": "advise"
+      },
+      "fix": null,
+      "entrypoints": [
+        "examples/01_LayeredScene/SceneROOT_Scenarios.usda"
+      ]
+    },
+    {
+      "rule": "CCK-50",
+      "cc": [
+        "CC-20"
+      ],
+      "severity": "advice",
+      "prim": "",
+      "layer": "examples/01_LayeredScene/010_ASS_USD/Envs/OmniverseStandard/Environment.usda",
+      "message": "sublayer \"Environment.usda\" has no role name; under CC-25/26 a standalone resource may keep its published name. List it in contract_check.resource_layers to accept it",
+      "evidence": {
+        "sublayer_of": [
+          "examples/01_LayeredScene/010_ASS_USD/Assemblies/DisplayPair/AssetROOT_DisplayPair.usda",
+          "examples/01_LayeredScene/010_ASS_USD/Assemblies/DisplayPairLofted/AssetROOT_DisplayPairLofted.usda"
+        ]
+      },
+      "fix": null,
+      "entrypoints": []
+    }
+  ],
+  "not_checked": {
+    "layers_outside_package": [],
+    "rules": [
+      "CC-33 ports and connections",
+      "occurrence labels contradicting type labels (CC-32)",
+      "cc:role layer metadata versus file name",
+      "variant contexts other than the saved selections",
+      "Kit or renderer behaviour",
+      "CC-27 occurrence and physical-instance IDs"
+    ]
+  }
+}

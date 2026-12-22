@@ -1,6 +1,6 @@
 # Deterministic tooling requirements
 
-**Draft 0.1. All capabilities below are planned, not implemented.**
+**Draft 0.1. The capabilities below are planned, not implemented, except the first checker slice in [Contract checker 0.1.0](#contract-checker-010).**
 
 The 0.1.1 example adds `tools/build_example.py`, a bounded author for a new fixture directory. It uses OpenUSD 26.08, refuses nonempty output, records files/hashes and reads back the five saved default entrypoints. This supplies preliminary fixture evidence for DT-01; it does not implement the general DT-01–09 core, enumerate inactive opinions, classify arbitrary scenes or certify the fixture. Example-specific JSON documents are draft inputs, not an accepted general schema.
 
@@ -19,6 +19,49 @@ We need repeatable scripts as the execution foundation. An LLM may explain findi
 | DT-09 | Bounded operation and reporting: deterministic ordering, explicit limits/errors, machine-readable findings plus readable summaries. | No silent skipped assets, swallowed failures or accidental whole-repository scans. |
 
 These requirements elaborate CC-17 through CC-23. Future fixtures should include direct local opinions masking variants, parent/child placement, inactive branches, missing dependencies, referenced relative paths, animation ownership and conflicting destination fields. Tests are planned work requiring an implementation task; none are claimed here.
+
+## Contract checker 0.1.0
+
+`tools/contract_check.py` (2026-12-22) is the first slice of DT-03, DT-08 and DT-09: a read-only checker that turns precise contract rules into findings. Each finding names its rule, CC IDs, prim path and layer. It never writes USD. Ruleset pinned to contract 0.4.0; the report warns when the repository contract differs.
+
+**Decision: standalone usd-core module, not custom rules for `usd-validate`.** NVIDIA's `usd-validate` (PyPI 1.24.0, 2026-12-02, Apache-2.0 AND CC-BY-4.0) is the stated standalone successor of `omniverse-asset-validator`; it needs only OpenUSD, and custom rules subclass `BaseRule`, register with `@register_rule` and report through `_AddFailedCheck(message, at, requirement, suggestion)`. Facts read from its PyPI and authoring/migration pages on 2026-12-22; the package was not installed or run here. Reasons for the standalone core:
+
+1. DT-08 asks for one core independent of Omniverse UI, agents and private backends. usd-core 26.08 is already this project's authoring runtime, so the checker adds no dependency.
+2. The rules need the contract profile (metrics, taxonomies, source-ID scope), the package's layer graph and the defining spec of each prim. A per-stage validator rule has no package or profile input.
+3. Our exit codes separate check failure (1) from run failure (2); `usd-validate` returns 1 for issues and for an unwritable report.
+4. An unverified dependency would make the first result depend on a tool not yet run here.
+
+The rule functions keep `usd-validate`'s reporting shape (message, prim, requirement = CC IDs, suggestion = dry-run fix). A thin adapter can register the same functions as `BaseRule` subclasses later, so the 6.1 deck's fourth validator family can also run inside the NVIDIA tool. The adapter is not written.
+
+**Severity and exit codes.** `reject`: the owner must decide or repair, no edit proposed. `fix`: a deterministic, behaviour-preserving field edit, reported as a DT-04 dry-run (`op`, `layer`, `spec_path`, `field`, `value`) and never applied. `advice`: a convention or evidence note that never fails the run. Exit 0 = no reject or fix; 1 = at least one; 2 = run failed (bad arguments, missing profile, unopenable stage, `--max-stages` exceeded, crash). Reports: JSON (`cc-check-report/0.1`: inputs with file hashes, USD version, profile, load rules, variant coverage; rules; summary; findings; not-checked list) and CSV. Findings are sorted and merged across entrypoints. Repeated runs on unchanged inputs gave byte-identical JSON.
+
+**Scope (DT-09).** One package per run: its top-level `SceneROOT_*.usd*` files or `--entrypoint`; asset entrypoints are the in-package reference and payload targets those stages compose. No repository scan. Layers outside the package are listed, not checked. Saved variant selections only; LoadAll, plus LoadNone for the payload rule.
+
+| Rule | CC | Checks | Safe fix |
+|---|---|---|---|
+| CCK-01 | CC-04, section 9 | Entrypoint composes without composition errors | none |
+| CCK-10 | CC-04 | `defaultPrim` set and valid | set it when exactly one root prim exists |
+| CCK-11 | CC-31, CC-26 | Scene root named after the scene, not `/World`. Profile convention: CC-31 and the CC-01 template exception allow `/World`. Policy `off`/`advise` (default)/`require` via `--scene-root-policy` or profile `contract_check.scene_root_policy` | none: a rename is a namespace edit (CC-27) |
+| CCK-12 | CC-04 | `metersPerUnit` authored and equal to the profile | author it when unauthored and the fallback equals the profile |
+| CCK-13 | CC-04 | `upAxis` authored and equal to the profile | same |
+| CCK-20 | CC-31 | Top-level scene prim is `assembly` or `group` | none: the choice is the scene owner's |
+| CCK-21 | CC-31 | Asset root `component` for a leaf, `assembly` when it holds models | author the missing kind |
+| CCK-22 | CC-31 | Every parent of a model is group-kind (PointInstancer subtrees excluded) | author `group` when the parent is defined in a GeoLyr or asset root of the package |
+| CCK-23 | CC-31 | A consumer does not repeat or override a referenced asset's kind | clear a repeated (equal) kind |
+| CCK-24 | CC-31, CC-05 | Kind readable above a payload while it is unloaded | author the kind on the spec that carries the payload |
+| CCK-30 | CC-32 | `SemanticsLabelsAPI:<taxonomy>` on each asset root for each profile taxonomy, non-empty, `class` terms lowercase | none: labels come from the type owner |
+| CCK-40 | CC-27 | `assetInfo` `sourceId` on each asset root; authority, kind and scope in `assetInfo` or the profile; scope equals profile `ontology.source_id_scope` | none: IDs are never invented |
+| CCK-50 | CC-20 | Role-shaped layer names use the CC-20 catalogue, the CC-01 file table (`OpinLYR`, `ConfigLyr`) or the CC-22 DATA sublayers; profile `contract_check.extra_roles` may declare more. A sublayer without a role name is advice (CC-25 resource; accept via `contract_check.resource_layers`) | none: a rename touches arcs and lock metadata |
+| CCK-51 | CC-26 | `SceneROOT_<Purpose>` scene entrypoints; no `Asset`/`ROOT` in a leaf name; `AssetROOT_` only on a layer with arcs (advice) | none |
+
+**First results (2026-12-22, usd-core 26.08).** Evidence in `harness/evidence/contract_check_2026-12-22/` (JSON, CSV, console text).
+
+- `examples/02_USDEssentials_Minimal`: 6 stages (2 scene, 4 asset). PASS, exit 0: 0 reject, 0 fix, 2 advice (CCK-11: both scene roots are `/World`).
+- `examples/01_LayeredScene`: 18 stages (12 scene, 6 asset). FAIL, exit 1: 1 reject, 0 fix, 13 advice. The reject is CCK-50: `ContentsLyr` (the DisplayPairLofted payload content layer) is not a catalogue role. Jan decides whether to add a role, declare it in the profile or rename it. Advice: CCK-11 on all 12 scene roots; CCK-50 on `Envs/OmniverseStandard/Environment.usda`, which the asset roots sublayer as their direct-open preview environment.
+
+Negative checks on mutated scratch copies of both packages (not kept) produced the expected findings: composition error, defaultPrim, metersPerUnit, upAxis, scene kind, asset kind, a missing `group`, a repeated consumer kind, kind only below a payload, missing and capitalised labels, a missing source ID and an unknown role name. A defect inside an asset merges into one finding on the asset's layer, however many occurrences show it. The stage limit and a missing profile both exit 2. Not exercised: the CCK-10 single-root fix, CCK-51 rejects.
+
+**Not checked:** CC-33 ports and connections; occurrence labels contradicting type labels; `cc:role` layer metadata against file names (the examples use `Opinion` and `OpinionLyr` and tag DATA sublayers `DataLyr`); unselected variant contexts; transform and opinion ownership (CC-02/17–21); occurrence and physical-instance IDs; Kit or renderer behaviour. A pass is not conformance.
 
 ## Workbench and bulk cleanup delivery
 

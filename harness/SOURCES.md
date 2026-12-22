@@ -1,5 +1,15 @@
 # Sources, provenance and integration routes
 
+## Capability-group terminology — 2026-12-22
+
+Jan asked for a bridge between the capability layers taught in TutorialBuilder unit 6.1 and the CC-20 roles. Three public pages were opened on 2026-12-22 and their wording was checked again for the informative [capability-group mapping](../CompositionContract.md#capability-groups-informative):
+
+- NVIDIA's [SimReady specification](https://docs.omniverse.nvidia.com/simready/latest/overview/simready-spec.html) states that SimReady assets are defined by their capabilities. This is the source of the word "capability".
+- NVIDIA Learn OpenUSD, [Modeling Workstreams With Layer Stacks](https://docs.nvidia.com/learn-openusd/latest/asset-structure/workstreams/modeling-workstreams.html), says assets should model workstreams into layers.
+- The ASWF USD Working Group [Guidelines for Structuring USD Assets](https://lf-aswf.atlassian.net/wiki/spaces/WGUSD/pages/11273723/Guidelines+for+Structuring+USD+Assets) say layers are usually divided by department, work, contribution or content.
+
+These pages support the terminology only. None defines our five groups or a capability layer type. The grouping is a teaching choice; the contract's unit remains the role. No USD or Kit check is implied.
+
 ## Pipeline-generated startpoints and BRep evidence — 2026-10-16
 
 At Jan's request, performed a bounded read-only architecture review of the sibling `OpenUSD_GoodStart_Pipeline_nodes` repository. Read its [Horizon Map](../../OpenUSD_GoodStart_Pipeline_nodes/Horizon%20Map%20OpenUSD%20GoodStart%20Pipeline%20Nodes.md) and [Composition Pipeline Vision](../../OpenUSD_GoodStart_Pipeline_nodes/docs/lifecycle/OpenUSDGoodStart_PipelineNodes_COMPOSITION_PIPELINE_01_V1_VISION.md), plus only WP-E108 and [USD BRep research](../../OpenUSD_GoodStart_Pipeline_nodes/docs/lifecycle/OpenUSDGoodStart_USDBRepIntegration_03_V1_RESEARCH.md). These paths are navigational references to a local sibling checkout and may not resolve in distributed copies. Pipeline implementation details, license compatibility, API compatibility and runtime behavior were not assessed; no code/files were copied or changed in the sibling repository. The pipeline's uncommitted working tree was observed and left untouched.

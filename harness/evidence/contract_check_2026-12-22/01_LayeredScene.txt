@@ -1,0 +1,31 @@
+contract_check 0.1.0  contract 0.4.0 (rules pinned 0.4.0)  USD 0.26.8
+package examples/01_LayeredScene  profile CC-EXAMPLE-01/0.1.1  stages 18 (12 scene, 6 asset)
+REJECT CCK-50 CC-20          -  examples/01_LayeredScene/010_ASS_USD/Assemblies/DisplayPairLofted/020_BASE_LYR/ContentsLyr.usda
+       "ContentsLyr" is not in the role catalogue (CC-20 table, CC-01 file table, section 19 DATA); declare it in the profile or rename it with its arcs and lock metadata
+ADVICE CCK-11 CC-31/CC-26    /World  examples/01_LayeredScene/SceneROOT_Example.usda
+       scene root is /World; the convention names it after the scene. CC-31 and the CC-01 template exception allow /World, so this is a profile convention, not a contract rule. A rename is a namespace edit (CC-27): no safe fix
+ADVICE CCK-11 CC-31/CC-26    /World  examples/01_LayeredScene/SceneROOT_Instanced.usda
+       scene root is /World; the convention names it after the scene. CC-31 and the CC-01 template exception allow /World, so this is a profile convention, not a contract rule. A rename is a namespace edit (CC-27): no safe fix
+ADVICE CCK-11 CC-31/CC-26    /World  examples/01_LayeredScene/SceneROOT_Instanced_Rings.usda
+       scene root is /World; the convention names it after the scene. CC-31 and the CC-01 template exception allow /World, so this is a profile convention, not a contract rule. A rename is a namespace edit (CC-27): no safe fix
+ADVICE CCK-11 CC-31/CC-26    /World  examples/01_LayeredScene/SceneROOT_Instanced_Spiral.usda
+       scene root is /World; the convention names it after the scene. CC-31 and the CC-01 template exception allow /World, so this is a profile convention, not a contract rule. A rename is a namespace edit (CC-27): no safe fix
+ADVICE CCK-11 CC-31/CC-26    /World  examples/01_LayeredScene/SceneROOT_Instanced_Wave.usda
+       scene root is /World; the convention names it after the scene. CC-31 and the CC-01 template exception allow /World, so this is a profile convention, not a contract rule. A rename is a namespace edit (CC-27): no safe fix
+ADVICE CCK-11 CC-31/CC-26    /World  examples/01_LayeredScene/SceneROOT_Lofted.usda
+       scene root is /World; the convention names it after the scene. CC-31 and the CC-01 template exception allow /World, so this is a profile convention, not a contract rule. A rename is a namespace edit (CC-27): no safe fix
+ADVICE CCK-11 CC-31/CC-26    /World  examples/01_LayeredScene/SceneROOT_Manual.usda
+       scene root is /World; the convention names it after the scene. CC-31 and the CC-01 template exception allow /World, so this is a profile convention, not a contract rule. A rename is a namespace edit (CC-27): no safe fix
+ADVICE CCK-11 CC-31/CC-26    /World  examples/01_LayeredScene/SceneROOT_MaskedSelection.usda
+       scene root is /World; the convention names it after the scene. CC-31 and the CC-01 template exception allow /World, so this is a profile convention, not a contract rule. A rename is a namespace edit (CC-27): no safe fix
+ADVICE CCK-11 CC-31/CC-26    /World  examples/01_LayeredScene/SceneROOT_MaskedSize.usda
+       scene root is /World; the convention names it after the scene. CC-31 and the CC-01 template exception allow /World, so this is a profile convention, not a contract rule. A rename is a namespace edit (CC-27): no safe fix
+ADVICE CCK-11 CC-31/CC-26    /World  examples/01_LayeredScene/SceneROOT_MotionGraphics.usda
+       scene root is /World; the convention names it after the scene. CC-31 and the CC-01 template exception allow /World, so this is a profile convention, not a contract rule. A rename is a namespace edit (CC-27): no safe fix
+ADVICE CCK-11 CC-31/CC-26    /World  examples/01_LayeredScene/SceneROOT_STARTER.usda
+       scene root is /World; the convention names it after the scene. CC-31 and the CC-01 template exception allow /World, so this is a profile convention, not a contract rule. A rename is a namespace edit (CC-27): no safe fix
+ADVICE CCK-11 CC-31/CC-26    /World  examples/01_LayeredScene/SceneROOT_Scenarios.usda
+       scene root is /World; the convention names it after the scene. CC-31 and the CC-01 template exception allow /World, so this is a profile convention, not a contract rule. A rename is a namespace edit (CC-27): no safe fix
+ADVICE CCK-50 CC-20          -  examples/01_LayeredScene/010_ASS_USD/Envs/OmniverseStandard/Environment.usda
+       sublayer "Environment.usda" has no role name; under CC-25/26 a standalone resource may keep its published name. List it in contract_check.resource_layers to accept it
+result FAIL: 1 reject, 0 fix, 13 advice

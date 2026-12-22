@@ -1,0 +1,234 @@
+{
+  "report_schema": "cc-check-report/0.1",
+  "inputs": {
+    "checker": {
+      "file": "tools/contract_check.py",
+      "version": "0.1.0",
+      "sha256": "0d13286464914feb32c0f8800ebac68884fb9429b24cd8151491570c10771b22"
+    },
+    "contract": {
+      "file": "CompositionContract.md",
+      "version": "0.4.0",
+      "ruleset_pinned_to": "0.4.0"
+    },
+    "usd_version": "0.26.8",
+    "resolver": "Ar default resolver, no resolver context; relative package paths",
+    "package": "examples/02_USDEssentials_Minimal",
+    "profile": {
+      "file": "examples/02_USDEssentials_Minimal/_contracts/profile.json",
+      "id": "CC-ESSENTIALS-02",
+      "sha256": "0e4d4c651bbbf9cbc514861645e0a04170e85fe7262e97a5ffff9ec4ea3d6965"
+    },
+    "options": {
+      "scene_root_policy": "advise",
+      "extra_roles": [],
+      "resource_layers": []
+    },
+    "load_rules": "LoadAll; payload-kind rule also opens LoadNone",
+    "variants": "saved selections only; other variant contexts not evaluated",
+    "session_layer": "none authored",
+    "time": "default time only",
+    "scene_entrypoints": [
+      {
+        "file": "examples/02_USDEssentials_Minimal/SceneROOT_USDEssentials.usda",
+        "sha256": "8a7c8883826d5bb4e8c5cad5173ee5c347ed6da5bc092c3fb114845f55cf24f7"
+      },
+      {
+        "file": "examples/02_USDEssentials_Minimal/SceneROOT_USDEssentials_ColorVariants.usda",
+        "sha256": "3888fbed4195c6b31f8d083002287585c5728b3381ca353a99e77e00f01bd905"
+      }
+    ],
+    "asset_entrypoints": [
+      {
+        "file": "examples/02_USDEssentials_Minimal/010_ASS_USD/Cone.usda",
+        "sha256": "2a78fe94c689a9b43f94e1d910e6e0078fb7a5c163ae4fc2a5b07ad00fe8c06d"
+      },
+      {
+        "file": "examples/02_USDEssentials_Minimal/010_ASS_USD/Cone_ColorVariants.usda",
+        "sha256": "7b0cf1acc7d29d11e995d1c93b87132896e7798931038ac24fd811ab5fc3e556"
+      },
+      {
+        "file": "examples/02_USDEssentials_Minimal/010_ASS_USD/Cube.usda",
+        "sha256": "1dc43b62e17457c698e08af641cb38d78b2abd380e80e657d6cf341a28c24b6c"
+      },
+      {
+        "file": "examples/02_USDEssentials_Minimal/010_ASS_USD/Cube_ColorVariants.usda",
+        "sha256": "2083ef35a2a4ec77a033741f433899ea9293ead2662ce32bdb79ec45485199e7"
+      }
+    ]
+  },
+  "rules": [
+    {
+      "id": "CCK-01",
+      "cc": [
+        "CC-04",
+        "section 9"
+      ],
+      "scope": "both",
+      "title": "Entrypoint composes without composition errors"
+    },
+    {
+      "id": "CCK-10",
+      "cc": [
+        "CC-04"
+      ],
+      "scope": "both",
+      "title": "Default prim is set and valid"
+    },
+    {
+      "id": "CCK-11",
+      "cc": [
+        "CC-31",
+        "CC-26"
+      ],
+      "scope": "scene",
+      "title": "Scene root named after the scene (profile convention)"
+    },
+    {
+      "id": "CCK-12",
+      "cc": [
+        "CC-04"
+      ],
+      "scope": "both",
+      "title": "metersPerUnit authored and equal to the profile"
+    },
+    {
+      "id": "CCK-13",
+      "cc": [
+        "CC-04"
+      ],
+      "scope": "both",
+      "title": "upAxis authored and equal to the profile"
+    },
+    {
+      "id": "CCK-20",
+      "cc": [
+        "CC-31"
+      ],
+      "scope": "scene",
+      "title": "Top-level scene prim is assembly or group"
+    },
+    {
+      "id": "CCK-21",
+      "cc": [
+        "CC-31"
+      ],
+      "scope": "asset",
+      "title": "Asset root kind: component for a leaf, assembly when it holds models"
+    },
+    {
+      "id": "CCK-22",
+      "cc": [
+        "CC-31"
+      ],
+      "scope": "both",
+      "title": "Contiguous model hierarchy: every parent of a model is group-kind"
+    },
+    {
+      "id": "CCK-23",
+      "cc": [
+        "CC-31"
+      ],
+      "scope": "both",
+      "title": "Consumers do not repeat or override a referenced asset's kind"
+    },
+    {
+      "id": "CCK-24",
+      "cc": [
+        "CC-31",
+        "CC-05"
+      ],
+      "scope": "both",
+      "title": "Kind readable above a payload while unloaded"
+    },
+    {
+      "id": "CCK-30",
+      "cc": [
+        "CC-32"
+      ],
+      "scope": "asset",
+      "title": "Class labels on the asset root in each declared taxonomy"
+    },
+    {
+      "id": "CCK-40",
+      "cc": [
+        "CC-27"
+      ],
+      "scope": "asset",
+      "title": "Source identity in assetInfo on the asset root (provisional storage)"
+    },
+    {
+      "id": "CCK-50",
+      "cc": [
+        "CC-20"
+      ],
+      "scope": "package",
+      "title": "Role layer names come from the role catalogue"
+    },
+    {
+      "id": "CCK-51",
+      "cc": [
+        "CC-26"
+      ],
+      "scope": "package",
+      "title": "Entrypoint file names: SceneROOT_, AssetROOT_ or a plain leaf name"
+    }
+  ],
+  "summary": {
+    "stages_checked": 6,
+    "findings": 2,
+    "reject": 0,
+    "fix": 0,
+    "advice": 2,
+    "result": "pass"
+  },
+  "findings": [
+    {
+      "rule": "CCK-11",
+      "cc": [
+        "CC-31",
+        "CC-26"
+      ],
+      "severity": "advice",
+      "prim": "/World",
+      "layer": "examples/02_USDEssentials_Minimal/SceneROOT_USDEssentials.usda",
+      "message": "scene root is /World; the convention names it after the scene. CC-31 and the CC-01 template exception allow /World, so this is a profile convention, not a contract rule. A rename is a namespace edit (CC-27): no safe fix",
+      "evidence": {
+        "policy": "advise"
+      },
+      "fix": null,
+      "entrypoints": [
+        "examples/02_USDEssentials_Minimal/SceneROOT_USDEssentials.usda"
+      ]
+    },
+    {
+      "rule": "CCK-11",
+      "cc": [
+        "CC-31",
+        "CC-26"
+      ],
+      "severity": "advice",
+      "prim": "/World",
+      "layer": "examples/02_USDEssentials_Minimal/SceneROOT_USDEssentials_ColorVariants.usda",
+      "message": "scene root is /World; the convention names it after the scene. CC-31 and the CC-01 template exception allow /World, so this is a profile convention, not a contract rule. A rename is a namespace edit (CC-27): no safe fix",
+      "evidence": {
+        "policy": "advise"
+      },
+      "fix": null,
+      "entrypoints": [
+        "examples/02_USDEssentials_Minimal/SceneROOT_USDEssentials_ColorVariants.usda"
+      ]
+    }
+  ],
+  "not_checked": {
+    "layers_outside_package": [],
+    "rules": [
+      "CC-33 ports and connections",
+      "occurrence labels contradicting type labels (CC-32)",
+      "cc:role layer metadata versus file name",
+      "variant contexts other than the saved selections",
+      "Kit or renderer behaviour",
+      "CC-27 occurrence and physical-instance IDs"
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+contract_check 0.1.0  contract 0.4.0 (rules pinned 0.4.0)  USD 0.26.8
+package examples/02_USDEssentials_Minimal  profile CC-ESSENTIALS-02  stages 6 (2 scene, 4 asset)
+ADVICE CCK-11 CC-31/CC-26    /World  examples/02_USDEssentials_Minimal/SceneROOT_USDEssentials.usda
+       scene root is /World; the convention names it after the scene. CC-31 and the CC-01 template exception allow /World, so this is a profile convention, not a contract rule. A rename is a namespace edit (CC-27): no safe fix
+ADVICE CCK-11 CC-31/CC-26    /World  examples/02_USDEssentials_Minimal/SceneROOT_USDEssentials_ColorVariants.usda
+       scene root is /World; the convention names it after the scene. CC-31 and the CC-01 template exception allow /World, so this is a profile convention, not a contract rule. A rename is a namespace edit (CC-27): no safe fix
+result PASS: 0 reject, 0 fix, 2 advice
