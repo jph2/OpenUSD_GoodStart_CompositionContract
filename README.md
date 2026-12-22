@@ -6,7 +6,7 @@ For the one-minute employee handout, start with the [ROOTS quick-start manifest]
 
 **Primary platform: NVIDIA Omniverse.** This proposal targets Omniverse and Kit, including their RTX, viewport, environment and authoring features. It distinguishes OpenUSD mechanics, project conventions and Kit behavior; other targets need separate assessment. This is an independent proposal, not an NVIDIA or AOUSD standard.
 
-**Version 0.3.1 — independent work-in-progress proposal and local example · 2026-11-27**
+**Version 0.4.0 — independent work-in-progress proposal and local example · 2026-12-22**
 
 This project grew out of my journey into OpenUSD. I have spent a lot of time thinking about asset structures, how they compose, and what makes them useful. That led me to a more precise starting point: **a structure needs a purpose, requirements and an evaluation standard before we can judge how well it works.**
 
@@ -107,6 +107,8 @@ scene’s X axis. Success means that only its placement changes, both IDs
 survive and the shared cube stays untouched. This is a proposed exercise.
 The binding relationships in the diagram describe the wider contract.
 
+**The asset level.** Since Contract 0.4.0, [Section 26](CompositionContract.md#26-asset-ontology-kind-class-identity-and-relations) asks the same of each asset: what it is (kind and a contiguous model hierarchy, CC-31), what class it is (semantic labels, CC-32), which record it is (CC-27) and how its parts relate (ports, class arcs and relationships, CC-33). Both examples carry these fields.
+
 **How formal is it?** The rules express the ontology in prose. The draft
 YAML profile makes some relationships and constraints machine-readable.
 The [W3C OWL primer](https://www.w3.org/TR/owl2-primer/) describes one way
@@ -134,7 +136,7 @@ When the purpose or requirements change, revise the contract explicitly and eval
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 280, "nodeSpacing": 20, "rankSpacing": 24}}}%%
 flowchart LR
-    accTitle: OpenUSD GoodStart Composition Contract 0.3.1 - The paradigm
+    accTitle: OpenUSD GoodStart Composition Contract 0.4.0 - The paradigm
     accDescr: Root on the left, vertical scene layers in the middle with GeoLyr at the bottom, and reusable assemblies, assets and materials on the right.
     R["SceneROOT_Example.usda<br/>Combines the scene layers"]
 
@@ -202,6 +204,7 @@ The current concept supports this direction through recursive ownership, publish
 | Reuse the approach across scenarios | CC-20/23–25: required roles, profiles and dependency boundaries | Each supported scenario declares its writers, overlaps and dependencies, and produces its specified result. |
 | Preserve intended behavior through edits | CC-01/12/19: persistence, acceptance and controlled changes | Edits reach the intended layer/context, survive deliberate save/reopen, and produce the declared before/after behavior. |
 | Preserve digital-twin identity from the start | CC-16/27/28: governing-system IDs, scoped occurrence identity and composable bindings | IDs survive import, repeated assembly, rename/reparent and deployment; bindings resolve the intended entity without collisions or stale targets. |
+| Read every asset the same way (the contract as an ontology) | CC-04/27/31–33: kind and model hierarchy, class labels, identity storage, ports and class arcs | Model traversal reaches every component; each asset carries its declared labels and source ID; connections and relationship targets use public paths. Both examples carry kinds, labels and source IDs (USD read-back, `tools/adopt_ontology_fields.py`); ports and Kit observation remain open. |
 | Make work repeatable across agents and people | CC-17–19 and DT-01–09: deterministic inspection, execution and evidence | The same declared inputs yield consistent findings; changes and their evaluation results can be traced to a contract revision. |
 
 Each evaluation case needs named inputs, the applicable contract/profile revision, the expected outcome and a clear pass/fail criterion. Scalability also needs agreed nesting depths, asset counts, load states and performance limits for the intended applications. These criteria turn the shared contract into something people can review and tools can check repeatedly.
@@ -210,7 +213,7 @@ Each evaluation case needs named inputs, the applicable contract/profile revisio
 
 ## Working with agents
 
-Use **`$openusd-composition-contract`** to apply this proposal when designing, reviewing or changing USD assets, assemblies and digital twins. The maintained [skill](skills/openusd-composition-contract/SKILL.md) includes operational guidance and a generated reference for contract **0.3.1** with the paper's source hash. General enforcement and runtime acceptance remain planned.
+Use **`$openusd-composition-contract`** to apply this proposal when designing, reviewing or changing USD assets, assemblies and digital twins. The maintained [skill](skills/openusd-composition-contract/SKILL.md) includes operational guidance and a generated reference for contract **0.4.0** with the paper's source hash. General enforcement and runtime acceptance remain planned.
 
 After reviewing the skill for affected rule/workflow changes, refresh it from the repository root with `python tools/sync_composition_skill.py --install`. Use `python tools/sync_composition_skill.py --check --install` to compare the generated files and personal installation without writing. The default personal location follows this host's `$CODEX_HOME/skills` (or `~/.codex/skills`); `--skills-root` supports another configured location. [AGENTS.md](AGENTS.md#keep-the-contract-skill-synchronized) requires this maintenance whenever the repository changes, with the main paper remaining the rule owner.
 

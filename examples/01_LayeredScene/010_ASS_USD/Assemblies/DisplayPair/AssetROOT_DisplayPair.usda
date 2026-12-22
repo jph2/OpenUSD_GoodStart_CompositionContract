@@ -18,3 +18,16 @@
     upAxis = "Y"
 )
 
+over "DisplayPair" (
+    prepend apiSchemas = ["SemanticsLabelsAPI:class"]
+    assetInfo = {
+        string sourceAuthority = "project-local"
+        string sourceId = "cc-example-01/DisplayPair"
+        string sourceIdKind = "type"
+        string sourceIdScope = "CC-EXAMPLE-01"
+    }
+)
+{
+    token[] semantics:labels:class = ["display_pair"]
+}
+

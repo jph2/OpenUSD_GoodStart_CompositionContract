@@ -7,11 +7,17 @@
     }
 )
 
-def Xform "World"
+def Xform "World" (
+    kind = "assembly"
+)
 {
-    def Xform "Cube01"
+    def Xform "Cube01" (
+        kind = "group"
+    )
     {
-        def Xform "Adjustment"
+        def Xform "Adjustment" (
+            kind = "group"
+        )
         {
             def Xform "Asset" (
                 prepend references = @../010_ASS_USD/Cube.usda@
@@ -21,9 +27,13 @@ def Xform "World"
         }
     }
 
-    def Xform "Cone01"
+    def Xform "Cone01" (
+        kind = "group"
+    )
     {
-        def Xform "Adjustment"
+        def Xform "Adjustment" (
+            kind = "group"
+        )
         {
             def Xform "Asset" (
                 prepend references = @../010_ASS_USD/Cone.usda@

@@ -41,12 +41,21 @@
 )
 
 def Xform "Asset" (
+    prepend apiSchemas = ["SemanticsLabelsAPI:class"]
+    assetInfo = {
+        string sourceAuthority = "project-local"
+        string sourceId = "cc-essentials-02/Cone"
+        string sourceIdKind = "type"
+        string sourceIdScope = "CC-ESSENTIALS-02"
+    }
+    kind = "component"
     variants = {
         string Color = "Red"
     }
     prepend variantSets = "Color"
 )
 {
+    token[] semantics:labels:class = ["cone"]
     matrix4d xformOp:transform:ccZUpToYUp = ( (1, 0, 0, 0), (0, -2.220446049250313e-16, -1.0000000000000002, 0), (0, 1.0000000000000002, -2.220446049250313e-16, 0), (0, 0, 0, 1) )
     uniform token[] xformOpOrder = ["xformOp:transform:ccZUpToYUp"]
 

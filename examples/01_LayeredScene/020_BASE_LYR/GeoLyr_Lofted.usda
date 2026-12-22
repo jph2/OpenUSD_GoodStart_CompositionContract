@@ -7,11 +7,17 @@
     }
 )
 
-def Xform "World"
+def Xform "World" (
+    kind = "assembly"
+)
 {
-    def Xform "Cube01"
+    def Xform "Cube01" (
+        kind = "group"
+    )
     {
-        def Xform "Adjustment"
+        def Xform "Adjustment" (
+            kind = "group"
+        )
         {
             def Xform "Asset" (
                 prepend references = @../010_ASS_USD/AssetROOT_CubeLofted.usda@
@@ -21,9 +27,13 @@ def Xform "World"
         }
     }
 
-    def Xform "Cube02"
+    def Xform "Cube02" (
+        kind = "group"
+    )
     {
-        def Xform "Adjustment"
+        def Xform "Adjustment" (
+            kind = "group"
+        )
         {
             def Xform "Asset" (
                 prepend references = @../010_ASS_USD/AssetROOT_CubeLofted.usda@
@@ -33,9 +43,13 @@ def Xform "World"
         }
     }
 
-    def Xform "Cone01"
+    def Xform "Cone01" (
+        kind = "group"
+    )
     {
-        def Xform "Adjustment"
+        def Xform "Adjustment" (
+            kind = "group"
+        )
         {
             def Xform "Asset" (
                 prepend references = @../010_ASS_USD/AssetROOT_ConeLofted.usda@
@@ -45,9 +59,13 @@ def Xform "World"
         }
     }
 
-    def Xform "Pair01"
+    def Xform "Pair01" (
+        kind = "group"
+    )
     {
-        def Xform "Adjustment"
+        def Xform "Adjustment" (
+            kind = "group"
+        )
         {
             def Xform "Asset" (
                 prepend references = @./../010_ASS_USD/Assemblies/DisplayPairLofted/AssetROOT_DisplayPairLofted.usda@

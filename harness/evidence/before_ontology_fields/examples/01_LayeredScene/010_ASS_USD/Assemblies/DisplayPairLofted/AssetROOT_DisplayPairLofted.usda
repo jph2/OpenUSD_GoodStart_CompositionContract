@@ -1,0 +1,40 @@
+#usda 1.0
+(
+    customLayerData = {
+        string "cc:context" = "public interface above payload"
+        string "cc:owner" = "assembly:DisplayPairLofted@1"
+        string "cc:profile" = "CC-SCALE-01/0.1.1"
+        string "cc:role" = "Root"
+    }
+    defaultPrim = "DisplayPair"
+    metersPerUnit = 0.01
+    subLayers = [
+        @../../Envs/OmniverseStandard/Environment.usda@
+    ]
+    timeCodesPerSecond = 60
+    upAxis = "Y"
+)
+
+def Xform "DisplayPair" (
+    assetInfo = {
+        asset identifier = @./AssetROOT_DisplayPairLofted.usda@
+        string name = "DisplayPairLofted"
+    }
+    kind = "assembly"
+    prepend payload = @./020_BASE_LYR/ContentsLyr.usda@</DisplayPair>
+    variants = {
+        string Palette = "Warm"
+    }
+    prepend variantSets = "Palette"
+)
+{
+    variantSet "Palette" = {
+        "Cool" {
+
+        }
+        "Warm" {
+
+        }
+    }
+}
+

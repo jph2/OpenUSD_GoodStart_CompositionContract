@@ -640,6 +640,27 @@
     "scope": "Sdf-authored wrapper replacement; prior observations and file inventory are historical, not revalidated",
     "tests": "not run"
   },
+  "subsequent_ontology_adoption": {
+    "changes": {
+      "examples/01_LayeredScene/010_ASS_USD/Assemblies/DisplayPair/020_BASE_LYR/GeoLyr.usda": "385f118c69d73d1d8ba54bc614fe391dd895712b45363588daf07d28d0254a2c",
+      "examples/01_LayeredScene/010_ASS_USD/Assemblies/DisplayPair/AssetROOT_DisplayPair.usda": "742c7ba98df1a622ef8e5ecba1eed7c7fd5572d0cb1d5b18330a1b673a7dce21",
+      "examples/01_LayeredScene/010_ASS_USD/Assemblies/DisplayPairLofted/020_BASE_LYR/GeoLyr.usda": "6074dc551e3127c6e2c05d74b76d873700e1c864473601e2143176f06d52725e",
+      "examples/01_LayeredScene/010_ASS_USD/Assemblies/DisplayPairLofted/AssetROOT_DisplayPairLofted.usda": "182a98d48a2a56806c09b06d9404cce78bb31e664d0fccced22fbc29026eaa1f",
+      "examples/01_LayeredScene/010_ASS_USD/AssetROOT_ConeLofted.usda": "44ba1424aaa17d85f5ed3d254da6fac1582540e1e883da2e0c1281c203e7a611",
+      "examples/01_LayeredScene/010_ASS_USD/AssetROOT_CubeLofted.usda": "45fd791b84fbd7dabbbb6f3808fb6089c0a04aa9907a2c22a88a8681962c76f3",
+      "examples/01_LayeredScene/010_ASS_USD/Cone.usda": "d68e235ae7248458ffe165f2a12d12023ed5e8492ba03c206e56abbfaaca092b",
+      "examples/01_LayeredScene/010_ASS_USD/Cube.usda": "e9275695a1805a047748675fe70518d002917bce8af9c312bee4daecbce4d39f",
+      "examples/01_LayeredScene/020_BASE_LYR/GeoLyr.usda": "b14ac1babda25b1050f51325cf7972ba0daa2096359754d1e8dc552c5ec583df",
+      "examples/01_LayeredScene/020_BASE_LYR/GeoLyr_Instanced.usda": "f94ff73e0838847a852a8e69c32d075fbf799d6aebd31d330bd5510a97bd6332",
+      "examples/01_LayeredScene/020_BASE_LYR/GeoLyr_Lofted.usda": "d659cc3143fe5b56cb823ef4afe746a1224c5bdf42245d07ab0f8b54f8485c74",
+      "examples/01_LayeredScene/020_BASE_LYR/GeoLyr_MotionGraphics.usda": "0cee7d1d34d9d17840eefc96e15c2a533f360fe584162e37e38e71974b193093",
+      "examples/01_LayeredScene/020_BASE_LYR/GeoLyr_Starter.usda": "5b97cf6dbdd0843fa9abbe1af700453f5a764fbfd9cf113e880a6944cc80964b"
+    },
+    "kit_acceptance": "pending",
+    "prior_files": "harness/evidence/before_ontology_fields/",
+    "scope": "Sdf/Usd-authored kind, semantic label and provisional source-ID fields (contract 0.4.0); prior observations are historical, not revalidated",
+    "tests": "USD read-back of model traversal, labels and source IDs only"
+  },
   "tests": "not run",
   "time": "default",
   "usd": [

@@ -32,6 +32,13 @@
 )
 
 def Xform "Cube" (
+    prepend apiSchemas = ["SemanticsLabelsAPI:class"]
+    assetInfo = {
+        string sourceAuthority = "project-local"
+        string sourceId = "cc-example-01/Cube"
+        string sourceIdKind = "type"
+        string sourceIdScope = "CC-EXAMPLE-01"
+    }
     kind = "component"
     variants = {
         string Finish = "Red"
@@ -40,6 +47,7 @@ def Xform "Cube" (
     prepend variantSets = ["Size", "Finish"]
 )
 {
+    token[] semantics:labels:class = ["cube"]
     matrix4d xformOp:transform:ccZUpToYUp = ( (1, 0, 0, 0), (0, -2.220446049250313e-16, -1.0000000000000002, 0), (0, 1.0000000000000002, -2.220446049250313e-16, 0), (0, 0, 0, 1) )
     uniform token[] xformOpOrder = ["xformOp:transform:ccZUpToYUp", "xformOp:scale"]
 

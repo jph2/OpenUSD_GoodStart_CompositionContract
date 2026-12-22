@@ -16,9 +16,14 @@
 )
 
 def Xform "DisplayPair" (
+    prepend apiSchemas = ["SemanticsLabelsAPI:class"]
     assetInfo = {
         asset identifier = @./AssetROOT_DisplayPairLofted.usda@
         string name = "DisplayPairLofted"
+        string sourceAuthority = "project-local"
+        string sourceId = "cc-example-01/DisplayPair"
+        string sourceIdKind = "type"
+        string sourceIdScope = "CC-EXAMPLE-01"
     }
     kind = "assembly"
     prepend payload = @./020_BASE_LYR/ContentsLyr.usda@</DisplayPair>
@@ -28,6 +33,7 @@ def Xform "DisplayPair" (
     prepend variantSets = "Palette"
 )
 {
+    token[] semantics:labels:class = ["display_pair"]
     variantSet "Palette" = {
         "Cool" {
 

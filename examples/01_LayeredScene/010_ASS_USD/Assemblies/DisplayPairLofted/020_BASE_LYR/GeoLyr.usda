@@ -11,9 +11,13 @@ def Xform "DisplayPair" (
     kind = "assembly"
 )
 {
-    def Xform "CubePart"
+    def Xform "CubePart" (
+        kind = "group"
+    )
     {
-        def Xform "Adjustment"
+        def Xform "Adjustment" (
+            kind = "group"
+        )
         {
             def Xform "Asset" (
                 prepend references = @../../../AssetROOT_CubeLofted.usda@
@@ -23,9 +27,13 @@ def Xform "DisplayPair" (
         }
     }
 
-    def Xform "ConePart"
+    def Xform "ConePart" (
+        kind = "group"
+    )
     {
-        def Xform "Adjustment"
+        def Xform "Adjustment" (
+            kind = "group"
+        )
         {
             def Xform "Asset" (
                 prepend references = @../../../AssetROOT_ConeLofted.usda@

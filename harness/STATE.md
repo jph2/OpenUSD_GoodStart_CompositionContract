@@ -1,5 +1,67 @@
 # Resume state
 
+## 2026-12-22 — Examples brought in line with CC-31/32/27
+
+Jan asked to adapt the example scenes. New bounded tool
+`tools/adopt_ontology_fields.py` (dry run by default; `--apply` archives every
+changed file and both profiles plus the 01 build manifest under
+`harness/evidence/before_ontology_fields/` with `sha256.json` and
+`read_back_after.json`). Applied once; a second dry run reports nothing to
+change.
+
+Authored with Sdf/Usd: `assembly` on every scene top-level prim and `group` on
+2,103 occurrence, adjustment and DisplayPair part parents in their defining
+GeoLyr (most in `GeoLyr_Instanced.usda`); `component` on the four Essentials
+leaves, which had no kind; `SemanticsLabelsAPI:class` with one term and
+project-local `assetInfo` source IDs (`cc-example-01/...`,
+`cc-essentials-02/...`, authority `project-local`, kind `type`, scope = profile
+ID) on the 10 published asset roots, including both Lofted wrappers and both
+DisplayPair interfaces. Both `_contracts/profile.json` gained an `ontology`
+block; the 01 build manifest gained `subsequent_ontology_adoption`. CRLF files
+kept CRLF; an extra final blank line from the Sdf export of the two Essentials
+GeoLyrs was trimmed, and the tool now keeps the original single final newline. Contract text updated: CC-31 now names single-leaf wrappers
+(`component`) and the PointInstancer prototype exception; CC-32 lets labels
+stay in the interface layer while PropertiesLyr holds nothing else; §21 and
+CC-27 record the adopted state.
+
+Checks run: USD read-back of 18 scene and asset roots (every placed model
+reached by model traversal; MotionGraphics prototypes excluded by rule), labels
+and source IDs on all 10 asset roots, 30 example stages opened without
+composition errors. Not run: Kit observation, the historical expected.json
+checks. Ports (CC-33) still absent. The generators do not author these fields;
+after a regeneration rerun the tool (move the existing archive first).
+
+## 2026-12-22 — Asset ontology rules (0.4.0)
+
+Jan compared the contract with the ontology reading of TutorialBuilder unit 6.1
+(what a thing is, what class it is, which record, who owns, how parts relate)
+and adopted the resulting gaps as rules directly, without a review round, since
+he is the only author with write access. The proposals briefly recorded in
+`DISCUSSION.md` were removed again; one decision-record line remains.
+
+Contract 0.4.0: new §26 *Asset ontology* with a question-to-rule table, CC-31
+(our roles mapped to `component`/`assembly`/`group`/`subcomponent`, contiguous
+model hierarchy, kind above payloads), CC-32 (asset-owned classification via
+`SemanticsLabelsAPI:<taxonomy>`, teaching taxonomy `class`, profile-declared
+taxonomies) and CC-33 (ports, connections, `inherits`/`class` ownership and
+broadcast overrides, relationships). CC-27 gains the provisional identifier
+storage (`assetInfo` `sourceId` plus authority/kind/scope/revision keys or the
+profile; `cc:occurrenceId`; `cc:physicalInstanceId`). CC-04, the GeoLyr row of
+the CC-01 table, the §9 planned acceptance list, the asset-interface checklist
+and CC-13 (owner, role and layer) were extended; §21 records that the examples
+do not yet conform (no `group`/scene kinds, no labels, no source IDs, no ports).
+
+Updated README (version, requirement row), PROJECT_STRUCTURE version label and
+SKILL.md (description, section map, ontology invariant, identifier storage).
+`python -B tools/sync_composition_skill.py --install` refreshed the generated
+reference and the personal installation at
+`C:\Users\jhalu\.codex\skills\openusd-composition-contract` (that copy had
+been stale by four files before this change); `--check --install` then reported
+0 stale files in both places at 0.4.0. `git diff --check` passed. No USD or Kit
+test ran. Next: bring `examples/01_LayeredScene` (and the Essentials package)
+into line with CC-31/32/27 through `tools/build_example.py` and a read-back;
+ports (CC-33) wait for a pinned domain profile or a labelled placeholder.
+
 ## 2026-12-15 - Composition ontology and ownership
 
 The [README](../README.md#the-composition-ontology) explains how CC-13,

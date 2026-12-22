@@ -1,0 +1,20 @@
+#usda 1.0
+(
+    customLayerData = {
+        string "cc:context" = "unconditional"
+        string "cc:owner" = "assembly:DisplayPair@1"
+        string "cc:profile" = "CC-EXAMPLE-01/0.1.1"
+        string "cc:role" = "Root"
+    }
+    defaultPrim = "DisplayPair"
+    metersPerUnit = 0.009999999776482582
+    subLayers = [
+        @./020_BASE_LYR/VariLyr.usda@,
+        @./020_BASE_LYR/TransLyr.usda@,
+        @./020_BASE_LYR/GeoLyr.usda@,
+        @../../Envs/OmniverseStandard/Environment.usda@
+    ]
+    timeCodesPerSecond = 60
+    upAxis = "Y"
+)
+

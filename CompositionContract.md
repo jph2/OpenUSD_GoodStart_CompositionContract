@@ -7,9 +7,9 @@
 
 **Primary platform: NVIDIA Omniverse.** This repository develops practical OpenUSD composition conventions for NVIDIA Omniverse and Omniverse Kit. Its definitions, rules, example files and code snippets intentionally include Omniverse-specific behavior: RTX render settings, viewport cameras, environment setup, Kit layer/authoring metadata, materials and extension APIs. These application details are part of the intended workflow; keep their required runtime dependencies explicit. Distinguish general OpenUSD composition mechanics, this project's conventions and Omniverse implementation details; portability to another application requires a separate assessment, and this independent proposal does not imply NVIDIA or AOUSD endorsement.
 
-**Status:** version 0.3.1, independent work-in-progress proposal, 2026-11-27. This is the author's working baseline for collaborative review, not an AOUSD standard or group-approved specification. A local [reference example](examples/01_LayeredScene/README.md) and [project layout](PROJECT_STRUCTURE.md) now exist; full conformance and application acceptance remain pending. Automated enforcement is not implemented. Moved from TutorialBuilder on 2026-10-10; this project now owns the contract. It supersedes conflicting conventions in the earlier VariantSetups exploration; those A–H folders remain experimental evidence in TutorialBuilder. See [provenance and source routes](harness/SOURCES.md).
+**Status:** version 0.4.0, independent work-in-progress proposal, 2026-12-22. This is the author's working baseline for collaborative review, not an AOUSD standard or group-approved specification. A local [reference example](examples/01_LayeredScene/README.md) and [project layout](PROJECT_STRUCTURE.md) now exist; full conformance and application acceptance remain pending. Automated enforcement is not implemented. Moved from TutorialBuilder on 2026-10-10; this project now owns the contract. It supersedes conflicting conventions in the earlier VariantSetups exploration; those A–H folders remain experimental evidence in TutorialBuilder. See [provenance and source routes](harness/SOURCES.md).
 
-**Revision scope:** 0.3.1 extends CC-28 with requirements for transient binding outputs, durable overlays and review-to-approved promotion. It adds P-101 as a worked acceptance example. Version 0.3.0 introduced Stages of Readiness, positive and negative fitness declarations (CC-04/12), the outward-key publish gate (CC-27) and the behaviour-model ownership seam (CC-30).
+**Revision scope:** 0.4.0 reads the contract as an asset ontology (§26): CC-31 maps our roles to USD kind and requires a contiguous model hierarchy, CC-32 makes classification by semantic labels asset-owned, and CC-33 governs ports, connections, class arcs and relationships. CC-27 gains a provisional identifier storage, CC-04 and the asset-interface checklist gain the ontology fields, and CC-13 separates owner, role and layer. `tools/adopt_ontology_fields.py` brought both examples in line with CC-31, CC-32 and the CC-27 storage; ports remain open (§21). Version 0.3.1 extended CC-28 with requirements for transient binding outputs, durable overlays and review-to-approved promotion. It adds P-101 as a worked acceptance example. Version 0.3.0 introduced Stages of Readiness, positive and negative fitness declarations (CC-04/12), the outward-key publish gate (CC-27) and the behaviour-model ownership seam (CC-30).
 
 ## 1. Purpose and scope
 
@@ -18,7 +18,7 @@ Our approach is **layered USD scene assembly with published asset interfaces**. 
 **Horizontal composition governance vs. vertical domain blueprints.** This contract is a *horizontal* ownership and lifecycle governance layer across the recursive ladder (`Leaf → Asset → Assembly → Workcell → Line → Facility / Scene`). *Vertical* domain blueprints — such as Isaac Sim Asset Structure 3.0, NVIDIA DSX SimReady, Pixar Kitchen Set, or ASWF `intent-vfx` — define domain schemas, conversion presets, and target package layouts; imported packages retain their internal structure behind `CC-25` while target publication adapts outputs through pinned profiles (§21).
 
 **Stages of Readiness (not an onion).** Asset readiness follows a shared OpenUSD core that branches by declared goal rather than nesting into one monolithic stack:
-- **Stages 1–2 (Shared Core & Look, `CC-00`–`CC-15`, `CC-27`):** `defaultPrim`, `kind`, `@./...` relative paths, lofted `payload`, clean transform ownership, outward identity slot, and independent material/sensor layers.
+- **Stages 1–2 (Shared Core & Look, `CC-00`–`CC-15`, `CC-27`, `CC-31`/`CC-32`):** `defaultPrim`, `kind` with a contiguous model hierarchy, class labels, `@./...` relative paths, lofted `payload`, clean transform ownership, outward identity slot, and independent material/sensor layers.
 - **Stage 3 (Goal Branches):** Visual/SDG/Games, Physical AI/Robotics, Industrial Twin + Behaviour (`AAS`/`FMU`), or external Lifecycle/DPP links.
 - **Stage 4 (Package & Prove, `CC-00d`, `CC-12`, §21):** target packaging and static-plus-runtime validation.
 - **Stages 5–6 (Reserved Seams, `CC-28`, `CC-30`):** mechatronic/control-loop bindings (ECAD I/O, PLC/fieldbus, OEM VRC, firmware, `GenICam`) and rule-driven/generative engineering (`CC-18`) bind declaratively through `PortsLyr`/`ConnectionsLyr`/`IdentityLyr`/`RuntimeLyr` without bloating geometry prims.
@@ -34,10 +34,10 @@ Read **left to right: root → scene layer stack → reusable source packages**.
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 380, "nodeSpacing": 22, "rankSpacing": 28}}}%%
 flowchart LR
-    accTitle: OpenUSD GoodStart Composition Contract 0.3.1 - Root, scene stack and reusable sources
+    accTitle: OpenUSD GoodStart Composition Contract 0.4.0 - Root, scene stack and reusable sources
     accDescr: Left to right, the root assembles a vertical scene layer stack with GeoLyr at the bottom. Reusable assets, assemblies and materials retain their own implementation and variant context.
     %% Connect the column subgraphs, keeping their internal TB layout intact.
-    subgraph ENTRY["ROOT + AUTHORING · 0.3.1"]
+    subgraph ENTRY["ROOT + AUTHORING · 0.4.0"]
         direction TB
         Session["Opinion Layer<br/>Default editable target<br/>Work/source layers start locked"]
         R["SceneROOT_Example.usda<br/>Stage metadata and sublayer assembly<br/>SceneROOT_Manual is an independent manual root"]
@@ -202,7 +202,7 @@ This default is an application behavior. Roots declare `cc:defaultAuthoring = "o
 
 | Owner | Allowed responsibility | Excluded from normal authoring |
 |---|---|---|
-| `GeoLyr.usda` | Define needed instance hierarchy, reference published asset entrypoints with their required prim type (including transformable `Xform` sites), and own only explicitly assigned properties | Transform values owned by TransLyr or variants; accidental host-generated identity transform/visibility opinions; variant definitions/selections; copied asset geometry in scene layers |
+| `GeoLyr.usda` | Define needed instance hierarchy, reference published asset entrypoints with their required prim type (including transformable `Xform` sites), author `group` kind on the hierarchy prims it defines (CC-31), and own only explicitly assigned properties | Overrides of a referenced asset's kind; transform values owned by TransLyr or variants; accidental host-generated identity transform/visibility opinions; variant definitions/selections; copied asset geometry in scene layers |
 | `TransLyr.usda` at the owning scope | Ordinary transforms: scene placement, assembly placement or asset-internal transforms according to ownership | Transforms owned by another package; variant definitions; conditional transform values extracted from variants |
 | `OpinLYR_Scene<SceneName>.usda` | Default saved scene selections and working overrides | Accidental masking of scenario-controlled choices |
 | `ConfigLyr.usda` / `ConfigLyr_<Purpose>.usda` | Optional independently managed selections of existing variants | Mandatory storage for every selection; duplicated asset variant implementations |
@@ -216,7 +216,7 @@ This default is an application behavior. Roots declare `cc:defaultAuthoring = "o
 
 **CC-03 — Asset-owned alternatives.** A choice meaningful independently of a particular scene belongs in the asset: finish, detail, configuration or intrinsic articulation. Define it once in the asset package's variant layer at the hierarchy level that owns the choice. Assemblies are assets too: a robot-wide finish can belong to the robot assembly, while its hand or screw has separate intrinsic defaults. The scene selects a published choice rather than copying its implementation. Apply role separation within composed asset and assembly packages where needed (CC-00); leaves keep their alternatives inline.
 
-**CC-04 — Public interface.** Publish stable entrypoint paths, variant-set names, available choices, defaults, supported parameters, units, up-axis and origin/pivot conventions, together with **explicit positive and negative fitness declarations** (what target profiles or simulation purposes the asset *is* fit for — e.g. `SimReady` / `UsdProfiles` / `IDTA 02026` `PosModelPurpose` — and what it is *explicitly not* fit for, e.g. `NegModelPurpose` such as visual-and-ports-only with no PhysX colliders or thermal FMU). `upAxis` declares the stage coordinate convention; changing it does not rotate existing geometry or authored transforms. When source and target axes differ, author and validate an explicit coordinate conversion at the owned package boundary. Identify private implementation paths. An asset's default values must not accidentally mask its own variants. Interface changes require an explicit compatibility decision.
+**CC-04 — Public interface.** Publish stable entrypoint paths, variant-set names, available choices, defaults, supported parameters, units, up-axis and origin/pivot conventions, together with **explicit positive and negative fitness declarations** (what target profiles or simulation purposes the asset *is* fit for — e.g. `SimReady` / `UsdProfiles` / `IDTA 02026` `PosModelPurpose` — and what it is *explicitly not* fit for, e.g. `NegModelPurpose` such as visual-and-ports-only with no PhysX colliders or thermal FMU). `upAxis` declares the stage coordinate convention; changing it does not rotate existing geometry or authored transforms. When source and target axes differ, author and validate an explicit coordinate conversion at the owned package boundary. Identify private implementation paths. The interface also declares what the asset is and how it connects: the root prim's type, its kind and the applied API schemas consumers may rely on (CC-31), its class labels and their taxonomy (CC-32), its source identity (CC-27), and its public ports and any class prims consumers may override (CC-33). An asset's default values must not accidentally mask its own variants. Interface changes require an explicit compatibility decision.
 
 **CC-05 — Lofting location.** Keep lofted information in the asset interface, above a payload when a payload is used. This can advertise lightweight variant information while heavy implementation remains behind the payload. A separate asset-owned interface/loft layer is optional. No scene LoftLyr is required merely to discover referenced variants.
 
@@ -323,6 +323,9 @@ Planned acceptance criteria:
 - Presenter changes persist to the intended scene layer and survive reopening; source assets remain unchanged.
 - Relative dependencies resolve after relocating a complete sample folder.
 - For a payload profile, published controls remain discoverable while the payload is unloaded.
+- Model traversal from the stage root reaches every referenced component in each supported load state (CC-31).
+- Each published asset carries its declared class labels in the declared taxonomy; no label is inferred from appearance or filename (CC-32).
+- Connections and relationship targets resolve to public interface paths in every supported configuration (CC-33).
 
 ### Asset and assembly acceptance
 
@@ -352,6 +355,8 @@ The old A–H examples remain useful mechanism experiments. G is closest to asse
 **CC-13 — Determine owner before destination layer.** Every adjustment has two independent classifications: its semantic owner (library, part, subassembly, product, or scene occurrence) and its technical role (geometry, transform, material, variant, or another explicit domain). Project requirements and the responsible team define ownership. Prim depth, file name, current selection, and current edit target are not sufficient evidence of ownership.
 
 The routing question is first “whose decision is this?” and then “which layer and authoring context does that owner use?” A product-level material choice belongs to the product's MatLyr or VariLyr, not automatically the scene's similarly named file.
+
+**Owner, role and layer are three things.** An owner decides; a role names the kind of contribution (geometry, transform, material, identity and so on); a layer stores it. They need not coincide: one owner may author several roles, one role may be split into bounded sublayers with named owners, and a leaf keeps several roles in one file (CC-00, CC-20). Shorthand such as “one layer per owner” or “a thin root” simplifies this; the Kit root keeps its supplied startup specs under the CC-01 exception.
 
 | Decision | Candidate rightful owner, subject to project requirements | Destination |
 |---|---|---|
@@ -569,6 +574,8 @@ The [2026-10-11 bounded USD inventory](harness/evidence/nvidia_alignment_invento
 
 A conversion profile must preserve intended physical dimensions and account for dimensional data, including mass, inertia, joint frames and time where applicable. Changing `metersPerUnit` alone changes the interpretation of existing values. Declare source and target metrics, conversion ownership and expected results under CC-21/25; the [SimReady units requirements](https://nvidia.github.io/simready-foundation/2026.08.0/capabilities/core/units/requirements.html) provide the upstream context.
 
+**Ontology rules (0.4.0).** `tools/adopt_ontology_fields.py` brought both maintained examples in line with CC-31, CC-32 and the CC-27 storage on 2026-12-22. Every scene top-level prim is `assembly`; occurrence, adjustment and DisplayPair part parents are `group` in their defining GeoLyr; the Essentials leaves gained their missing `component`. Each published asset root carries `SemanticsLabelsAPI:class` with one term and a project-local `sourceId` with authority, kind and scope. The USD read-back of all 18 scene and asset roots found every placed model reached by model traversal, MotionGraphics prototypes excluded, and all 30 example stages open without composition errors. Prior files are kept in `harness/evidence/before_ontology_fields/`. No example contains ports or connections yet (CC-33), and the generators (`build_example.py`, `build_essentials.py`, `add_scalable_examples.py`) do not author these fields, so a regeneration needs the adoption step again. Kit observation is pending.
+
 The existing example profile excludes physics and general conformance. PhysicsLyr_Starter is an empty authoring slot, and the general inspector and SimReady integration remain planned. The inventory establishes only the recorded composition observations: it is not a variant sweep, renderer check, physics run, persistence test or performance benchmark. Profile adoption must pin a contract revision and explicit rule coverage; the older profile's CC-01–26 label does not cover CC-27/28 automatically.
 
 ### Robotics and physical AI acceptance
@@ -670,6 +677,7 @@ Every asset or assembly published or adopted under CC-25 records the following i
 | Purpose and readiness | Intended uses, excluded uses and target consumers. For simulation claims, identify the applicable SimReady profile/version and required features, or explicitly record that no upstream profile has yet been selected and readiness remains unassessed. |
 | Entry and provenance | Published file/resolver identifier, default prim or explicit reference prim path, source revision, package owner and imported versus locally authored scope. Preserve source/type identity separately from occurrence and physical-instance identity (CC-27). |
 | Authoritative identity | For digital-twin profiles, retain governing ERP/PLM or equivalent IDs from intake/first authoring, including authority, kind, verbatim value, scope and provenance. Declare occurrence allocation, physical-instance assignment, cross-system mappings and any provisional local identity. Evaluate uniqueness and continuity before dependent publication or binding activation (CC-27/28). |
+| Ontology | Root prim type, kind and the applied API schemas consumers may rely on (CC-31); class labels with their taxonomy and its revision (CC-32); where the source identity is stored (CC-27); public ports, connection rules and any class prims consumers may override (CC-33). |
 | Coordinates and placement | Units, up-axis, origin and public placement/attachment frames. Identify the occurrence parent for scene placement and any explicit conversion. Preserve asset-owned intrinsic transforms. |
 | Dependencies | Required resources, resolution/revision policy, payload boundaries and which public controls remain available without loading heavy content (CC-24). |
 | Public controls | Supported variant sets/selections, defaults, legal combinations, attachment interfaces and permitted overrides. Record which owner and variant branch implement each control; consumers must not duplicate internal implementations. |
@@ -717,7 +725,17 @@ Apply these lifecycle rules:
 | CAD feature / geometry-element identity | Source-owned component or geometry mapping, only when required | Define remeshing, topology-change and one-to-many mapping behavior. No blanket per-face/vertex ID requirement. |
 | External-system connection or telemetry target | Declarative binding configuration, with DATA mappings where useful | Identity locates the entity; the binding defines which property/context may be read or written. |
 
-For this example, `040_DATA_LYR/Data/IdentityLyr.usda` currently authors `cc:occurrenceId` on `/World/Cube01`, `/World/Cube02`, `/World/Cone01` and `/World/Pair01`. These are illustrative project fields, not a standard identifier schema. The IDs happen to resemble their original paths: a rename must not regenerate them from the new path. Both cube occurrences could share one asset source ID while retaining distinct occurrence IDs. Source identity fields have not yet been added to the asset packages.
+For this example, `040_DATA_LYR/Data/IdentityLyr.usda` currently authors `cc:occurrenceId` on `/World/Cube01`, `/World/Cube02`, `/World/Cone01` and `/World/Pair01`. These are illustrative project fields, not a standard identifier schema. The IDs happen to resemble their original paths: a rename must not regenerate them from the new path. Both cube occurrences share one asset source ID while retaining distinct occurrence IDs. Since 0.4.0 the asset packages carry provisional project-local source IDs, such as `cc-example-01/Cube`, in the storage below.
+
+**Provisional identifier storage (project choice, 0.4.0).** Until an upstream identifier schema is accepted (proposal #105 considers structured `assetInfo` and applied-schema approaches), this project stores identity as follows:
+
+| Identity | Stored as | Where |
+|---|---|---|
+| Source identity | `assetInfo` key `string sourceId` with the verbatim value; authority, identifier kind, scope and source revision in the keys `sourceAuthority`, `sourceIdKind`, `sourceIdScope`, `sourceRevision`, or in the package profile under `_contracts` | Asset root (default prim), authored by the asset owner |
+| Occurrence identity | `custom string cc:occurrenceId` | Occurrence parent, in the owning scope's identity contribution: scene `040_DATA_LYR` IdentityLyr, or the assembly's own for child occurrences |
+| Physical-instance identity | `custom string cc:physicalInstanceId`, only once the real object is known | Occurrence parent, in the installation's IdentityLyr |
+
+These are project field names, not a standard. `assetInfo` is metadata, so some property panels do not show it; read it by script. A later move to an accepted upstream schema preserves the values and records the mapping. The publish gate above still decides which source keys may ship.
 
 An identity profile must define system/authority, identifier kind, verbatim value, scope, optional revision and provenance; uniqueness is checked within the declared scope. Preserve identity through rename/reparent when it is still the same entity. Define duplication, replacement and versioning separately: a new placement needs a new occurrence identity, while a renamed placement retains its identity. Namespace edits must also update affected identity specs and binding targets; external IDs alone do not make USD retarget opinions automatically. Missing or ambiguous matches become findings, not invented IDs or guessed targets. Do not identify a physical instance solely by a shared type ID.
 
@@ -748,7 +766,7 @@ The profile selects the concrete schema, filenames, runtime mechanism and review
 
 Resolve P-101 by the source system and its device ID. Check that the physical placement receives `aif:runtime:flow` and that the pump body and P&ID symbol both receive the trip colour while representing one installed pump. At 180.52 s the recorded flow is approximately 328.8 L/min. A valid numeric selector for P-102 must fail acceptance: it reproduced the alarm transitions but yielded 0 L/min at the P-101 trip. Compare the selected source, target role, value, unit and observation time before promotion. The research replay verified a candidate repair in isolation. Approval and promotion were pending in the recorded receipt. See the [P-101 evidence and scope](harness/SOURCES.md#composable-binding-write-patterns-and-p-101-evidence).
 
-**Planned evaluation:** preserve authoritative ERP/PLM IDs verbatim across initial and repeated intake; reconcile a provisional local ID without losing existing mappings; rename/reparent an occurrence without losing identity; duplicate an asset with shared source ID and distinct occurrence IDs; repeat a nested assembly without accidental identity collisions; distinguish a physical replacement from a rename; reject unresolved/ambiguous bindings; preview and apply a bounded binding change to the correct layer/variant; preserve unrelated opinions; evaluate units, time, competing writers, reopen and rollback. Identifier storage format, engine and cross-system round trips remain unimplemented. See the [source review](harness/SOURCES.md#identity-and-composable-bindings-review).
+**Planned evaluation:** preserve authoritative ERP/PLM IDs verbatim across initial and repeated intake; reconcile a provisional local ID without losing existing mappings; rename/reparent an occurrence without losing identity; duplicate an asset with shared source ID and distinct occurrence IDs; repeat a nested assembly without accidental identity collisions; distinguish a physical replacement from a rename; reject unresolved/ambiguous bindings; preview and apply a bounded binding change to the correct layer/variant; preserve unrelated opinions; evaluate units, time, competing writers, reopen and rollback. A provisional identifier storage is selected under CC-27; an accepted upstream identifier schema, the binding engine and cross-system round trips remain unimplemented. See the [source review](harness/SOURCES.md#identity-and-composable-bindings-review).
 
 ## 24. Pipeline-generated startpoints and target authoring
 
@@ -781,3 +799,47 @@ The pipeline repository's bounded research proposes starting with a focused **BR
 - **Instance-level parameter sets and I/O maps** (such as `.ssv` per serial number or ECAD/PLC I/O address bindings) belong at the occurrence/installation boundary (`DATA` / `IdentityLyr`-resolved bindings under `CC-27`/`CC-28`).
 - **System-level wiring and fieldbus coupling** (such as `.ssd` / SSP topology, `OPC UA`/`MQTT`, `Profinet`/`EtherCAT`, or OEM robot controller links) belong at the assembly/scene boundary.
 - **Ports and runtime outputs:** behaviour-model ports map explicitly to declared connection points (`PortsLyr` / `ConnectionsLyr`), and solver/controller outputs write only to declared `SimLyr` or `RuntimeLyr` targets under `CC-23` writer precedence. Concrete USD attribute schemas (such as `UsdFMU`, `sim:*`, or `GenICam`) belong in pinned domain profiles rather than being hardcoded into this contract.
+
+## 26. Asset ontology: kind, class, identity and relations
+
+We read the contract as an ontology: agreed names, owners and relations, written into the asset, so that people, validators and agents read an asset the same way. It answers six questions. The table routes each question to its rules; the sixth is validation.
+
+| Question | Where it lives in OpenUSD | Rules |
+|---|---|---|
+| What a thing is | Prim type, kind and the model hierarchy; declared applied API schemas | CC-31, CC-04 |
+| What class it is | Semantic labels (`UsdSemanticsLabelsAPI`) | CC-32 |
+| Which record it is | Source ID on the asset; occurrence and physical-instance IDs in DATA | CC-27/28 |
+| Who owns which part | Owner, role and layer | CC-01/02, CC-13, CC-16, CC-20, CC-23 |
+| How parts relate | Composition arcs, ports and connections, class arcs, relationships | CC-02, CC-05, CC-29, CC-33 |
+| What must hold | Validators and acceptance evidence | CC-12, §21 |
+
+Keep the answers apart: a kind is not a class, a class label is not an identity key, and a prim path is none of them (CC-27).
+
+**CC-31 — Kind and a contiguous model hierarchy.** Map our composition roles to USD kinds:
+
+| Our role | Kind | Authored by |
+|---|---|---|
+| Self-contained leaf root, the default prim of `Cube.usda` | `component` | Leaf owner, on the default prim |
+| Composed asset or assembly root that holds other models, such as the default prim of `AssetROOT_DisplayPair.usda` | `assembly` | Package owner, on the default prim |
+| Interface wrapper that brings one leaf onto its own prim through a payload or reference, such as `AssetROOT_CubeLofted.usda` | `component`, the leaf's kind, authored above the payload | Package owner, on the default prim |
+| Top-level scene prim (`/World` or a scene-named prim) | `assembly`, or `group` for a working scene that is never published as an asset | Scene, with its hierarchy: GeoLyr, or the root template where it defines that prim (CC-01 exception) |
+| Every grouping, occurrence and adjustment parent between a model and the top-level prim, such as `Cube01`, `Adjustment` or `CubePart` | `group` | The GeoLyr of the scope that defines the parent |
+| A part inside a component that consumers address | `subcomponent`, only when needed | Leaf owner |
+
+A prim belongs to the model hierarchy only when every ancestor up to the top-level prim is a group-kind model (`group` or `assembly`). A component below a parent without kind is skipped by model traversal, so every parent that leads to a referenced model carries `group` or `assembly`. A referenced asset's kind arrives through its reference; the consumer does not repeat or override it. With a payload, author the kind on the interface above the payload (CC-05) so the model hierarchy stays readable while the payload is unloaded. A component contains no further models; a leaf that comes to hold other published assets becomes a composed asset with kind `assembly`. Prims outside the model hierarchy, such as `/Environment`, `/Render` and the Kit viewport cameras, are unaffected. Prototypes beneath a `PointInstancer` are not occurrences: the instancer and its prototype scope stay without kind, so model traversal does not count the prototypes as placed things (CC-05d).
+
+What a thing is also includes its root prim type and the applied API schemas a consumer may rely on; CC-04 declares them. Other applied schemas remain implementation detail. Kind says where a prim sits in the model hierarchy, not what class it belongs to; that is CC-32.
+
+**CC-32 — Classification by semantic labels.** What class a thing is belongs to the owner of its type. Author it on the asset root with `UsdSemanticsLabelsAPI`, a multiple-apply schema with one instance per taxonomy: `SemanticsLabelsAPI:<taxonomy>` with the attribute `token[] semantics:labels:<taxonomy>`. In a composed package the labels belong to the PropertiesLyr role (CC-20); while that role holds nothing else, it may stay in the package's interface layer, above a payload where one is used (CC-00, CC-05). A leaf keeps them inline. The profile declares each taxonomy it uses, its vocabulary source and revision. This project's teaching taxonomy is `class` with lowercase terms, for example `cube`. Where a selected target profile, such as SimReady semantic labels, prescribes a taxonomy and values, follow it in an additional schema instance or in the published target representation (CC-24).
+
+Label a descendant only where its class differs from its ancestors'; consumers that need a part's class read the labels of its ancestors. An occurrence-specific label is a scene decision in the scene's DATA contribution, declared in the profile, and must not contradict the type's label. On an instanceable site, labels inside the shared content apply to every instance; a per-occurrence label goes on the instance prim itself (CC-05b). A label is not an identity key (CC-27), a kind (CC-31) or a display name. Never derive a label from colour, filename or geometry (CC-18).
+
+**CC-33 — Relations: arcs, ports, class arcs and relationships.**
+
+- **Composition arcs** follow CC-02, CC-05 and CC-29: sublayers for peer contributions to a layer stack, references and payloads to published entrypoints.
+- **Ports** are asset-owned, named attachment or connection points on the public interface, in the PortsLyr role of a composed package or inline in a leaf. Each port has a stable path under the asset root and a declared frame and type; its ordinary placement follows TransLyr (CC-20).
+- **Connections** belong to the composing scope, in the ConnectionsLyr role of the assembly or scene. A connection links public ports of two occurrences and never targets a private path. Physics constraints belong to PhysicsLyr. The port and connection schema comes from the pinned domain profile (§21); until one is pinned, a project placeholder is labelled as such and is not a standard.
+- **Class arcs.** An `inherits` arc lets opinions on its `class` prim reach every prim that inherits from it, including occurrences brought in by reference. The scope that authors the arc owns the class. An asset that lets consumers broadcast to all its occurrences declares that class path in its public interface (CC-04). A consumer's opinion on such a class is a broadcast override: author it at the consumer's rightful scope, declare the affected occurrences and the removal route, and review it like a change of variant contents (CC-09), because it reaches every inheriting occurrence in that stage. Do not use a class arc to edit private asset content. `specializes` follows CC-15 for materials and the same ownership rule elsewhere.
+- **Relationships** have the owner of the prim and role that author them, like attributes. Their targets use public interface paths. A namespace edit updates affected targets (CC-27). Material bindings follow CC-10 and CC-14.
+
+Check that connections and relationship targets resolve to public paths in every supported configuration, and that the occurrences a class override reaches match its declared list.

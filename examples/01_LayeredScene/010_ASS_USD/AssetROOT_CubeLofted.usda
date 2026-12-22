@@ -36,9 +36,14 @@
 )
 
 def Xform "Cube" (
+    prepend apiSchemas = ["SemanticsLabelsAPI:class"]
     assetInfo = {
         asset identifier = @AssetROOT_CubeLofted.usda@
         string name = "CubeLofted"
+        string sourceAuthority = "project-local"
+        string sourceId = "cc-example-01/Cube"
+        string sourceIdKind = "type"
+        string sourceIdScope = "CC-EXAMPLE-01"
     }
     kind = "component"
     prepend payload = @Cube.usda@</Cube>
@@ -49,6 +54,7 @@ def Xform "Cube" (
     prepend variantSets = ["Size", "Finish"]
 )
 {
+    token[] semantics:labels:class = ["cube"]
     variantSet "Size" = {
         "Large" {
 

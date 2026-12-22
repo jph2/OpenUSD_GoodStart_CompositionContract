@@ -521,5 +521,15 @@
       "./020_BASE_LYR/GeoLyr_Starter.usda"
     ]
   },
-  "layout_revision": "0.2.9"
+  "layout_revision": "0.2.9",
+  "ontology": {
+    "contract": "CompositionContract.md 0.4.0, CC-27/31/32; adopted by tools/adopt_ontology_fields.py",
+    "kinds": "Leaf roots and single-leaf wrappers component; assembly roots and the top-level scene prim assembly; occurrence, adjustment and part parents group (in the defining GeoLyr). PointInstancer prototypes stay outside the model hierarchy.",
+    "taxonomies": {
+      "class": "project teaching terms, lowercase, one term per asset type; revision 0.4.0"
+    },
+    "source_ids": "Provisional project-local type IDs in assetInfo (sourceId, sourceAuthority, sourceIdKind, sourceIdScope); no governing PLM/ERP record exists for these teaching assets.",
+    "ports": "none; CC-33 ports wait for a pinned domain profile",
+    "source_id_scope": "CC-EXAMPLE-01"
+  }
 }

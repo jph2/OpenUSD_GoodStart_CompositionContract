@@ -1,0 +1,172 @@
+{
+  "examples/01_LayeredScene/SceneROOT_Example.usda": {
+    "models": 7,
+    "not_reached_by_model_traversal": 0,
+    "examples": []
+  },
+  "examples/01_LayeredScene/SceneROOT_Instanced.usda": {
+    "models": 1031,
+    "not_reached_by_model_traversal": 0,
+    "examples": []
+  },
+  "examples/01_LayeredScene/SceneROOT_Instanced_Rings.usda": {
+    "models": 1031,
+    "not_reached_by_model_traversal": 0,
+    "examples": []
+  },
+  "examples/01_LayeredScene/SceneROOT_Instanced_Spiral.usda": {
+    "models": 1031,
+    "not_reached_by_model_traversal": 0,
+    "examples": []
+  },
+  "examples/01_LayeredScene/SceneROOT_Instanced_Wave.usda": {
+    "models": 1031,
+    "not_reached_by_model_traversal": 0,
+    "examples": []
+  },
+  "examples/01_LayeredScene/SceneROOT_Lofted.usda": {
+    "models": 7,
+    "not_reached_by_model_traversal": 0,
+    "examples": []
+  },
+  "examples/01_LayeredScene/SceneROOT_Manual.usda": {
+    "models": 7,
+    "not_reached_by_model_traversal": 0,
+    "examples": []
+  },
+  "examples/01_LayeredScene/SceneROOT_MaskedSelection.usda": {
+    "models": 7,
+    "not_reached_by_model_traversal": 0,
+    "examples": []
+  },
+  "examples/01_LayeredScene/SceneROOT_MaskedSize.usda": {
+    "models": 7,
+    "not_reached_by_model_traversal": 0,
+    "examples": []
+  },
+  "examples/01_LayeredScene/SceneROOT_MotionGraphics.usda": {
+    "models": 1,
+    "not_reached_by_model_traversal": 0,
+    "examples": []
+  },
+  "examples/01_LayeredScene/SceneROOT_Scenarios.usda": {
+    "models": 7,
+    "not_reached_by_model_traversal": 0,
+    "examples": []
+  },
+  "examples/01_LayeredScene/SceneROOT_STARTER.usda": {
+    "models": 7,
+    "not_reached_by_model_traversal": 0,
+    "examples": []
+  },
+  "examples/01_LayeredScene/010_ASS_USD/Assemblies/DisplayPair/AssetROOT_DisplayPair.usda": {
+    "models": 3,
+    "not_reached_by_model_traversal": 0,
+    "examples": []
+  },
+  "examples/01_LayeredScene/010_ASS_USD/Assemblies/DisplayPairLofted/AssetROOT_DisplayPairLofted.usda": {
+    "models": 3,
+    "not_reached_by_model_traversal": 0,
+    "examples": []
+  },
+  "examples/01_LayeredScene/010_ASS_USD/AssetROOT_ConeLofted.usda": {
+    "models": 1,
+    "not_reached_by_model_traversal": 0,
+    "examples": []
+  },
+  "examples/01_LayeredScene/010_ASS_USD/AssetROOT_CubeLofted.usda": {
+    "models": 1,
+    "not_reached_by_model_traversal": 0,
+    "examples": []
+  },
+  "examples/01_LayeredScene/010_ASS_USD/Cube.usda:/Cube": {
+    "kind": "component",
+    "labels": [
+      "cube"
+    ],
+    "sourceId": "cc-example-01/Cube",
+    "ok": true
+  },
+  "examples/01_LayeredScene/010_ASS_USD/Cone.usda:/Cone": {
+    "kind": "component",
+    "labels": [
+      "cone"
+    ],
+    "sourceId": "cc-example-01/Cone",
+    "ok": true
+  },
+  "examples/01_LayeredScene/010_ASS_USD/AssetROOT_CubeLofted.usda:/Cube": {
+    "kind": "component",
+    "labels": [
+      "cube"
+    ],
+    "sourceId": "cc-example-01/Cube",
+    "ok": true
+  },
+  "examples/01_LayeredScene/010_ASS_USD/AssetROOT_ConeLofted.usda:/Cone": {
+    "kind": "component",
+    "labels": [
+      "cone"
+    ],
+    "sourceId": "cc-example-01/Cone",
+    "ok": true
+  },
+  "examples/01_LayeredScene/010_ASS_USD/Assemblies/DisplayPair/AssetROOT_DisplayPair.usda:/DisplayPair": {
+    "kind": "assembly",
+    "labels": [
+      "display_pair"
+    ],
+    "sourceId": "cc-example-01/DisplayPair",
+    "ok": true
+  },
+  "examples/01_LayeredScene/010_ASS_USD/Assemblies/DisplayPairLofted/AssetROOT_DisplayPairLofted.usda:/DisplayPair": {
+    "kind": "assembly",
+    "labels": [
+      "display_pair"
+    ],
+    "sourceId": "cc-example-01/DisplayPair",
+    "ok": true
+  },
+  "examples/02_USDEssentials_Minimal/SceneROOT_USDEssentials.usda": {
+    "models": 3,
+    "not_reached_by_model_traversal": 0,
+    "examples": []
+  },
+  "examples/02_USDEssentials_Minimal/SceneROOT_USDEssentials_ColorVariants.usda": {
+    "models": 3,
+    "not_reached_by_model_traversal": 0,
+    "examples": []
+  },
+  "examples/02_USDEssentials_Minimal/010_ASS_USD/Cube.usda:/Asset": {
+    "kind": "component",
+    "labels": [
+      "cube"
+    ],
+    "sourceId": "cc-essentials-02/Cube",
+    "ok": true
+  },
+  "examples/02_USDEssentials_Minimal/010_ASS_USD/Cone.usda:/Asset": {
+    "kind": "component",
+    "labels": [
+      "cone"
+    ],
+    "sourceId": "cc-essentials-02/Cone",
+    "ok": true
+  },
+  "examples/02_USDEssentials_Minimal/010_ASS_USD/Cube_ColorVariants.usda:/Asset": {
+    "kind": "component",
+    "labels": [
+      "cube"
+    ],
+    "sourceId": "cc-essentials-02/Cube",
+    "ok": true
+  },
+  "examples/02_USDEssentials_Minimal/010_ASS_USD/Cone_ColorVariants.usda:/Asset": {
+    "kind": "component",
+    "labels": [
+      "cone"
+    ],
+    "sourceId": "cc-essentials-02/Cone",
+    "ok": true
+  }
+}
