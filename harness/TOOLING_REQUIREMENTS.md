@@ -69,23 +69,26 @@ Negative checks on mutated scratch copies of both packages (not kept) produced t
 
 | Check of the definition | Result |
 |---|---|
-| A key is written twice, for example two owners for `MatLyr` | reject. Plain JSON would keep the last one silently |
-| A number is not finite; a text holds an invisible character, an outer space or a placeholder such as TODO; a source value is a path on one computer | reject |
+| A key is written twice, for example two owners for `MatLyr` | run failed, exit code 2. Plain JSON would keep the last one silently |
+| A number is not finite; a text holds an invisible character, an outer space or a placeholder such as TODO; a source value begins with a drive, `\\` or `file:` | reject. In `source`, `-` and `NA` are allowed, because some systems use them as a revision |
 | The asset name holds a role or file type; two parts have one supplier name; OpenUSD does not allow a part name | reject |
 | A capability is not in the CC-20 role catalogue | reject |
-| A goal is almost a profile ID of this repository, has another revision, is named twice or also stands in `not_fit_for` | reject |
-| A goal names a profile of another registry; size or origin is not stated; the schema follows another Contract version | advice |
+| A goal differs from a profile ID of this repository only in case, spaces, `-` or `_`; it has another revision, is named twice or also stands in `not_fit_for` | reject |
+| A goal names a profile of another registry, with "did you mean" when the name is similar; size or origin is not stated; the schema follows another Contract version | advice |
 | Status is `trial` | advice, and reject with `--published` |
 
 | Check of the USD file (`--published`) | Next step in the finding |
 |---|---|
 | A file is missing at or below the asset root | put it there or correct the path. If it is a USD file, the comparison stops here |
+| A file on a server (`://`) cannot be opened from here | advice: run the check where the server can be reached. The comparison continues without size, origin and absent values |
+| The preview environment (CC-00a) is missing as a sublayer | advice. The comparison continues |
+| A point is not a finite number | the owner exports the mesh again |
 | The file name is not the asset name | compare the right file or rename it |
 | Kind, class or source is missing in USD | the owner writes it into the USD file |
 | Kind, class or source differs | the USD file is authoritative: update the definition or correct the asset |
 | Unit or up-axis is not written in the file | the owner adds it. The OpenUSD fallback is not accepted |
 | A part is missing, switched off or only an `over` | add it, switch it on or define it |
-| Size or origin is outside the tolerance | convert, turn or move the geometry, depending on the measured box |
+| Size or origin is outside the tolerance | convert, turn or move the geometry, depending on the measured box. A turned cylinder, sphere or other basic shape is named, because its box can be too large |
 | A role layer has no owner | name the owner |
 | A layer looks like a role but is not in the catalogue | rename the layer first |
 

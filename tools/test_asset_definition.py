@@ -93,9 +93,10 @@ WRONG = [(('format',), 'asset-definition/9'), (('status',), 'done'), (('asset',)
          (('interface', 'origin'), [0, 0]), (('interface', 'origin'), [0, 0, 1e6]),
          # placeholders, paths and invisible characters
          (('source', 'id'), 'TODO'), (('source', 'id'), 'TODO: ask the owner'), (('source', 'id'), 'C:/work/box.step'),
-         (('source', 'id'), '\\\\server\\box.step'), (('source', 'id'), '/home/box.step'), (('source', 'id'), 'file:box'),
+         (('source', 'id'), '\\\\server\\box.step'), (('source', 'id'), 'file:box'), (('source', 'id'), '?'),
          (('source', 'id'), 'a\nb'), (('source', 'id'), ' box'), (('source', 'scope'), 'tbd'),
-         (('capabilities', 'GeoLyr'), '?'), (('asset',), 'StorageBox\n'), (('class', 0), 'box\u200b'),
+         (('capabilities', 'GeoLyr'), '?'), (('capabilities', 'GeoLyr'), '-'), (('goal', 'not_fit_for', 0), 'n/a'),
+         (('asset',), 'StorageBox\n'), (('class', 0), 'box\u200b'),
          (('class', 0), 'box\x00'), (('interface', 'parts', 'Body'), 'Box\u200bbody'), (('source', 'id'), '\ud800'),
          # names that the file name or the role layers already use
          (('asset',), 'AssetROOT_StorageBox'), (('asset',), 'SceneROOT_StorageBox'), (('asset',), 'GeoLyr'),
@@ -114,7 +115,8 @@ ALLOWED = [(('interface', 'parts'), {'Gehäuse': 'x'}), (('interface', 'parts'),
            (('interface', 'parts'), {'Body': 'Part 1 '}), (('interface', 'parts'), {'Body': '/Root/Body'}),
            (('interface', 'meters_per_unit'), 0.0254), (('interface', 'size'), [1, 1, 0]), (('interface', 'origin'), 'centre'),
            (('interface', 'origin'), [-1, 0, 2.5]), (('$schema',), '../asset-definition.schema.json'),
-           (('asset',), 'Flyer'), (('source', 'id'), '0047/11-B'), (('source', 'id'), 'unknown-7')]
+           (('asset',), 'Flyer'), (('source', 'id'), '0047/11-B'), (('source', 'id'), 'unknown-7'), (('source', 'id'), '/plant/4711'),
+           (('source', 'id'), '//erp/4711'), (('source', 'revision'), '-'), (('source', 'revision'), 'NA')]
 
 
 @pytest.mark.parametrize('path,value', ALLOWED, ids=lambda v: ascii(v)[:40])
@@ -157,10 +159,15 @@ def test_unknown_capability_is_refused():
 
 def test_duplicate_owner_is_refused(tmp_path):
     path = written(tmp_path, json.dumps(BOX).replace('"MatLyr":', '"MatLyr": "simulation", "MatLyr":'))
-    (field, message, following), = rejects(ad.check(ad.read(path)))
-    assert field == 'capabilities.MatLyr'
-    assert message == 'written more than once: "simulation", "material-team"'
-    assert 'one owner' in following
+    with pytest.raises(ad.RunError, match='the key "MatLyr" is written twice; keep one entry, for example one owner'):
+        ad.read(path)
+    assert ad.main([str(path)]) == 2
+
+
+@pytest.mark.parametrize('name', ['Body', '_1', 'Gehäuse', '\u8ca8', 'class', '1Lid', 'Lid-2', '', 'Lid{a}', 'e\u0301', 'a.b', 'a b', '\u00b2'])
+def test_part_name_rule_is_the_one_of_openusd(name):
+    from pxr import Sdf
+    assert name.isidentifier() == Sdf.Path.IsValidIdentifier(name)
 
 
 @pytest.mark.parametrize('name', ['1Lid', 'Lid-2', 'Body/1Lid', 'Lid{a}'])
@@ -189,10 +196,19 @@ def test_goal_with_an_old_profile_revision_is_refused():
     assert field == 'goal.fit_for.0.version' and '0.1.0' in message and '0.2.0' in following
 
 
-@pytest.mark.parametrize('name', ['goodstart.layered-asembly', 'GoodStart.layered-assembly', 'goodstart.layered_assembly'])
-def test_goal_with_almost_the_right_profile_id_is_refused(name):
+@pytest.mark.parametrize('name', ['GoodStart.layered-assembly', 'goodstart.layered_assembly', 'goodstart.layered assembly',
+                                  'goodstart.layeredassembly'])
+def test_profile_id_in_another_spelling_is_refused(name):
     (field, _, following), = rejects(ad.check(changed(('goal', 'fit_for', 0, 'profile'), name)))
     assert field == 'goal.fit_for.0.profile' and LAYERED in following
+
+
+@pytest.mark.parametrize('name', ['goodstart.layered-asembly', 'goodstart.layered-asset', 'goodstart.layered-assembly-robot'])
+def test_profile_id_with_a_similar_name_gives_only_a_question(name):
+    found = ad.check(changed(('goal', 'fit_for', 0, 'profile'), name))
+    assert rejects(found) == []
+    (following,) = [f['next'] for f in found if f['field'] == 'goal.fit_for.0']
+    assert following.startswith(f'did you mean "{LAYERED}"? If not')
 
 
 def test_goal_named_twice_or_on_both_sides_is_refused():
@@ -215,8 +231,8 @@ def test_missing_size_and_origin_are_reported_as_not_checked():
         return [f['message'] for f in ad.check(d) if f['field'] == 'interface' and f['severity'] == 'advice']
     only_size = changed(('interface', 'origin'))
     assert advice(BOX) == []
-    assert 'state origin, so it is not checked' in advice(only_size)[0]
-    assert 'state size and origin, so they are not checked' in advice(changed(('interface', 'size'), base=only_size))[0]
+    assert advice(only_size)[0].startswith('not checked') and advice(only_size)[0].endswith(': origin')
+    assert advice(changed(('interface', 'size'), base=only_size))[0].endswith(': size and origin')
 
 
 def test_schema_behind_the_contract_is_reported(monkeypatch):
@@ -350,7 +366,7 @@ def test_value_that_the_usd_file_lacks_is_added_there(tmp_path):
         (found, message, following), = drifted(publish(tmp_path / field, edit))
         assert found == field
         assert message.endswith('the USD file has nothing')   # other tools read this ending
-        assert following.startswith('have the owner write') and 'definition' not in following
+        assert 'have the owner add it on the asset root' in following and 'definition' not in following
 
 
 def test_file_name_must_be_the_asset_name(tmp_path):
@@ -367,7 +383,7 @@ def test_units_and_up_axis_must_be_written_in_the_file(tmp_path):
         found = drifted(publish(tmp_path / definition['interface']['up_axis'], up=None, units=None), definition)
         assert fields(found) == ['interface.meters_per_unit', 'interface.up_axis']
         for _, message, following in found:
-            assert message.endswith('is not written in the file') and 'add ' in following
+            assert message.endswith('the USD file has nothing') and 'have the owner add it' in following
 
 
 def test_size_in_another_unit_or_axis_is_reported(tmp_path):
@@ -405,6 +421,64 @@ def test_size_is_measured_from_the_points(tmp_path):
     assert drifted(publish(tmp_path, stale)) == []
 
 
+def test_proxy_geometry_counts_only_when_there_is_nothing_else(tmp_path):
+    def purpose(stage, root):
+        block(stage, '/StorageBox/Rough', [-1, -1, 0], [1, 1, 1]).CreatePurposeAttr('proxy')
+    path = publish(tmp_path / 'both', purpose)
+    assert drifted(path) == []
+
+    def alone(stage, root):
+        from pxr import UsdGeom
+        for part in ('Body', 'Lid'):
+            UsdGeom.Mesh(stage.GetPrimAtPath(f'/StorageBox/{part}')).CreatePurposeAttr('proxy')
+    assert drifted(publish(tmp_path / 'alone', alone)) == []
+    assert fields(drifted(publish(tmp_path / 'wrong', alone, scale=2))) == ['interface.size']
+
+
+def test_size_is_measured_at_the_default_time(tmp_path):
+    from pxr import UsdGeom
+
+    def points(stage, part):
+        return UsdGeom.Mesh(stage.GetPrimAtPath(f'/StorageBox/{part}')).GetPointsAttr()
+
+    def moving(stage, root):
+        points(stage, 'Body').Set([p * 3 for p in points(stage, 'Body').Get()], 1)
+    assert drifted(publish(tmp_path / 'both', moving)) == []
+
+    def samples_only(stage, root):
+        for part in ('Body', 'Lid'):
+            value = points(stage, part).Get()
+            points(stage, part).Clear()
+            points(stage, part).Set(value, 1)
+    (field, message, following), = drifted(publish(tmp_path / 'samples', samples_only))
+    assert field == 'interface.size' and 'at the default time' in message and 'default value' in following
+
+
+@pytest.mark.parametrize('value', [float('nan'), float('inf')])
+def test_point_that_is_no_number_is_a_finding(tmp_path, value):
+    def broken(stage, root):
+        from pxr import UsdGeom
+        attribute = UsdGeom.Mesh(stage.GetPrimAtPath('/StorageBox/Body')).GetPointsAttr()
+        attribute.Set([(value, 0, 0), *list(attribute.Get())[1:]])
+    path = publish(tmp_path, broken)
+    no_box = changed(('interface', 'size'), base=changed(('interface', 'origin'), base=APPROVED))
+    for definition in (APPROVED, no_box):
+        (field, message, _), = drifted(path, definition)
+        assert field == 'geometry' and message == '/StorageBox/Body has a point that is not a finite number'
+
+
+@pytest.mark.parametrize('shape', ['Cylinder', 'Sphere'])
+def test_turned_basic_shape_is_named_when_the_size_differs(tmp_path, shape):
+    def turned(stage, root):
+        from pxr import UsdGeom
+        prim = getattr(UsdGeom, shape).Define(stage, '/StorageBox/Knob')
+        prim.CreateRadiusAttr(.3)
+        prim.AddTranslateOp().Set((0, 0, .5))
+        prim.AddRotateXOp().Set(45)
+    (field, _, following), = drifted(publish(tmp_path, turned))
+    assert field == 'interface.size' and '/StorageBox/Knob is a turned cylinder, sphere' in following and 'by hand' in following
+
+
 def test_asset_without_geometry_has_no_size(tmp_path):
     from pxr import UsdGeom
 
@@ -440,6 +514,50 @@ def test_missing_file_is_named_first(tmp_path):
         found = drifted(publish(tmp_path / name, edit))
         assert [f[:2] for f in found] == [('files', 'parts/gone.usda is missing')], name
         assert 'put the file in this place' in found[0][2]
+
+
+@pytest.mark.parametrize('address', ['omniverse://localhost/lib/wood', 'https://example.com/lib/wood'])
+def test_file_on_a_server_is_named_as_not_checked(tmp_path, capsys, address):
+    from pxr import Sdf, Usd, UsdShade
+
+    def texture(stage, root):
+        UsdShade.Shader.Define(stage, '/StorageBox/Shader').CreateInput('file', Sdf.ValueTypeNames.Asset).Set(f'{address}.png')
+    path = publish(tmp_path / 'texture', texture)
+    (found,) = ad.drift(APPROVED, path)
+    assert found['severity'] == 'advice' and found['message'].startswith(f'{address}.png cannot be checked here')
+    assert 'server can be reached' in found['next']
+    assert ad.main([str(written(tmp_path, APPROVED)), '--published', str(path)]) == 0
+    assert 'PASS definition.json, but some files were not checked\n' in capsys.readouterr().out
+
+    def parts(stage, root):
+        for part in ('Body', 'Lid'):
+            stage.RemovePrim(f'/StorageBox/{part}')
+        root.GetReferences().AddReference(f'{address}.usd')
+        root.ClearAssetInfoByKey('sourceId')   # can stand in the file on the server
+    found = ad.drift(APPROVED, publish(tmp_path / 'reference', parts))
+    assert [(f['field'], f['severity']) for f in found] == [('files', 'advice')]
+    assert found[0]['message'].startswith(f'{address}.usd cannot be checked here') and 'size' in found[0]['message']
+
+    def differs(stage, root):   # what this file itself says is still compared
+        parts(stage, root)
+        Usd.ModelAPI(root).SetKind('assembly')
+    assert fields(drifted(publish(tmp_path / 'kind', differs))) == ['kind']
+
+
+def test_missing_preview_environment_does_not_stop_the_comparison(tmp_path):
+    def edit(stage, root):
+        stage.GetRootLayer().subLayerPaths.append('../Envs/Standard/Environment.usda')
+        stage.RemovePrim('/StorageBox/Lid')
+    no_box = changed(('interface', 'size'), base=changed(('interface', 'origin'), base=APPROVED))
+    found = ad.drift(no_box, publish(tmp_path / 'asset', edit))
+    assert [(f['field'], f['severity']) for f in found] == [('files', 'advice'), ('interface.parts.Lid', 'reject')]
+    assert found[0]['message'].startswith('../Envs/Standard/Environment.usda is missing. It holds only the preview environment')
+
+
+def test_folder_name_with_an_at_sign_is_printed_right(tmp_path):
+    def edit(stage, root):
+        stage.DefinePrim('/StorageBox/More').GetReferences().AddReference('./lib@2/gone.usda')
+    assert [f[:2] for f in drifted(publish(tmp_path / 'my@work', edit))] == [('files', 'lib@2/gone.usda is missing')]
 
 
 def test_missing_texture_and_broken_reference_are_named(tmp_path):

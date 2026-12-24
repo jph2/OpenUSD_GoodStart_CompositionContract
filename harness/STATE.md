@@ -4,7 +4,7 @@
 
 A review found definitions and USD files that passed although they were wrong. Draft
 0.2 repairs this. The [guide](../profiles/README.md#asset-definition) explains the
-fields, the tolerance and every known gap. The
+fields, the tolerance and the gaps that are known today. The
 [tooling requirements](TOOLING_REQUIREMENTS.md#asset-definition-check) list the checks.
 
 New: optional `size` and `origin` in metres, compared with the bounding box; the file
@@ -13,12 +13,19 @@ names and goals; different advice for a missing and a different value; exit code
 every run that failed. `x-rules` and `x-drives` are gone, because no code read them.
 A definition with format 0.1 is refused with the next step.
 
+A second review accepted the draft after small repairs. Files on a server give advice
+and no longer count as missing. The source accepts `-`, `NA` and IDs such as
+`/plant/4711`. A similar profile name gives a question instead of a refusal. A missing
+preview environment is advice. Size is measured at the default time without proxies, and
+a point that is not a number is a finding. A key that is written twice now gives exit
+code 2. The format stays 0.2, because no field changed.
+
 The three examples (shelf bracket, storage box, desk lamp) are invented. They name the
 layered assembly profile as a scene in which they can be placed, and they exclude
 simulation, as that profile does. The profile itself is unchanged at revision 0.2.0.
 
-Checks run with usd-core 26.08: 191 tests pass. In a scratch copy each repair was undone
-on its own (52 cases), and at least one test failed every time. The 25 scene and
+Checks run with usd-core 26.08: 224 tests pass. In a scratch copy each repair was undone
+on its own (74 cases), and at least one test failed every time. The 25 scene and
 asset files of both example packages gave no false report of a missing file.
 `contract_check.py` gives the same reports for both examples as before. No Kit run.
 

@@ -29,27 +29,28 @@ ASSET_INFO = {'id': 'sourceId', 'authority': 'sourceAuthority', 'id_kind': 'sour
               'scope': 'sourceIdScope', 'revision': 'sourceRevision'}   # CC-27 storage
 TOLERANCE, SMALLEST = 0.01, 0.0001   # size and origin: 1 % of the side, at least 0.1 mm
 ROLE_NAME = re.compile(r'^(Asset|Scene)ROOT(_|$)|(^|_)[A-Za-z0-9]*(Lyr|LYR)(_|$)')
-PLACEHOLDER = re.compile(r'\W*((todo|tbd|tba|fixme)\b.*|xxx+|n/?a|none|null|unknown)?\W*', re.I | re.S)
-ABSOLUTE = re.compile(r'([a-z]:|~)?[\\/]|file:', re.I)
+PLACEHOLDER = re.compile(r'\W*((todo|tbd|tba|fixme)\b.*|xxx+|unknown|\?+)\W*', re.I | re.S)
+EMPTY = re.compile(r'\W+|\W*(n/?a|none|null)\W*', re.I)   # allowed in source: "-" and "NA" are real revisions
+ONE_COMPUTER = re.compile(r'[a-z]:[\\/]|\\\\|file:', re.I)   # "/plant/4711" and "//erp/4711" are real IDs
+PREVIEW = re.compile(r'(^|/)(Envs/|Environment|EnvLyr)')   # the preview environment of an asset (CC-00a)
 MISSING_FILE = 'put the file in this place, or have the owner correct the path in the USD file; then run the check again'
+SERVER = 'run the check where this server can be reached'
 DIFFERENT = 'the USD file is authoritative: update the definition, or have the owner correct the asset'
-
-
-class Twice(list):
-    """The values of a key that is written more than once; plain JSON keeps only the last one."""
 
 
 def pairs(items):
     out = {}
     for key, value in items:
-        out[key] = Twice([*(out[key] if isinstance(out[key], Twice) else [out[key]]), value]) if key in out else value
+        if key in out:   # plain JSON would keep the last one silently
+            raise ValueError(f'the key {show(key)} is written twice; keep one entry, for example one owner per role')
+        out[key] = value
     return out
 
 
 def walk(node, path=()):
     """Every value with its path, the outer one first."""
     yield path, node
-    if isinstance(node, (dict, list)) and not isinstance(node, Twice):
+    if isinstance(node, (dict, list)):
         for key, value in node.items() if isinstance(node, dict) else enumerate(node):
             yield from walk(value, (*path, key))
 
@@ -73,17 +74,18 @@ def show(value):
 
 def profile_revisions():
     """ID and revision of the profiles in this repository; other registries are not read."""
-    out = {}
-    for path in (REPO / 'profiles').glob('*.yaml'):
-        found = dict(re.findall(r'^(id|revision): "?([^"\n]+)"?$', path.read_text(encoding='utf-8'), re.M))
-        out[found.get('id')] = found.get('revision')
-    return out
+    found = [dict(re.findall(r'^(id|revision): "?([^"\n]+)"?$', path.read_text(encoding='utf-8'), re.M))
+             for path in (REPO / 'profiles').glob('*.yaml')]
+    return {f['id']: f.get('revision') for f in found if 'id' in f}
 
 
 # ---------------------------------------------------------------- the definition alone
 
 def schema_findings(d, schema):
-    from jsonschema import Draft202012Validator
+    try:
+        from jsonschema import Draft202012Validator
+    except ImportError:
+        raise RunError('jsonschema is missing; install it to check definitions')
     for e in sorted(Draft202012Validator(schema).iter_errors(d), key=lambda e: [str(p) for p in e.absolute_path]):
         path = list(e.absolute_path)
         if e.validator == 'required':
@@ -101,33 +103,22 @@ def schema_findings(d, schema):
 def value_findings(d):
     """What JSON Schema cannot say about single values."""
     for path, value in walk(d):
-        if isinstance(value, float) and not math.isfinite(value):
+        text, source = value if isinstance(value, str) else '', path[:1] == ('source',)
+        hidden = [f'U+{ord(c):04X}' for c in f"{path[-1] if path else ''}{text}"
+                  if unicodedata.category(c) in ('Cc', 'Cf', 'Cs', 'Zl', 'Zp')]
+        if hidden:
+            yield finding(path, f"holds the invisible character {', '.join(hidden)}", 'type the text again without it')
+        elif isinstance(value, float) and not math.isfinite(value):
             yield finding(path, f'{value} is not a finite number', 'write the measured number')
-        name = path[-1] if path and isinstance(path[-1], str) else ''
-        supplier = path[:2] == ('interface', 'parts')   # copied unchanged, so spaces and odd words are allowed
-        for text in (name, value):
-            if not isinstance(text, str):
-                continue
-            hidden = [c for c in text if unicodedata.category(c) in ('Cc', 'Cf', 'Cs', 'Zl', 'Zp')]
-            if hidden:
-                yield finding(path, 'holds the invisible character ' + ', '.join(f'U+{ord(c):04X}' for c in hidden),
-                              'type the text again without it')
-            elif text is value and not supplier and text != text.strip():
-                yield finding(path, f'{show(text)} begins or ends with a space', 'remove the space')
-            elif text is value and not supplier and PLACEHOLDER.fullmatch(text):
-                yield finding(path, f'{show(text)} is a placeholder', 'write the real value, or ask the asset owner for it')
-        if path[:1] == ('source',) and isinstance(value, str) and ABSOLUTE.match(value):
-            yield finding(path, f'{show(value)} is a path on one computer',
+        elif not text or path[:2] == ('interface', 'parts'):
+            continue   # supplier names are copied unchanged, so spaces and odd words are allowed
+        elif text != text.strip():
+            yield finding(path, f'{show(text)} begins or ends with a space', 'remove the space')
+        elif PLACEHOLDER.fullmatch(text) or not source and EMPTY.fullmatch(text):
+            yield finding(path, f'{show(text)} is a placeholder', 'write the real value, or ask the asset owner for it')
+        elif source and ONE_COMPUTER.match(text):
+            yield finding(path, f'{show(text)} is a path on one computer',
                           'write the ID from the source system, not the place of the file')
-
-
-def identifier(name):
-    """OpenUSD decides which prim names are allowed. Without usd-core, Python's near-identical rule does."""
-    try:
-        from pxr import Sdf
-    except ImportError:
-        return name.isidentifier()
-    return Sdf.Path.IsValidIdentifier(name)
 
 
 def meaning_findings(d, schema, published):
@@ -137,9 +128,9 @@ def meaning_findings(d, schema, published):
     for i, term in enumerate(d['class']):
         if term != term.lower():
             yield finding(['class', i], f'{show(term)} holds a capital letter', f'write {show(term.lower())}')
-    parts, seen = d['interface'].get('parts', {}), {}
-    for ours, supplier in parts.items():
-        if not all(identifier(step) for step in ours.split('/')):
+    seen = {}
+    for ours, supplier in d['interface'].get('parts', {}).items():
+        if not all(step.isidentifier() for step in ours.split('/')):   # the same rule as in OpenUSD
             yield finding(['interface', 'parts', ours], 'is not a prim path that OpenUSD allows',
                           schema['properties']['interface']['properties']['parts']['propertyNames']['x-next'])
         if supplier in seen:
@@ -150,31 +141,26 @@ def meaning_findings(d, schema, published):
         if role not in ROLE_CATALOGUE:
             yield finding(['capabilities', role], 'unknown capability',
                           'use a role from the CC-20 catalogue: ' + ', '.join(ROLE_CATALOGUE))
-    ours, named = profile_revisions(), set()
-    excluded = {text.casefold() for text in d['goal']['not_fit_for']}
+    ours, named = profile_revisions(), {text.casefold(): 'in fit_for and in not_fit_for' for text in d['goal']['not_fit_for']}
     for i, goal in enumerate(d['goal']['fit_for']):
         field, profile, version = ['goal', 'fit_for', i], goal['profile'], goal['version']
-        if profile in named:
-            yield finding([*field, 'profile'], f'{profile} is named twice', 'keep one entry per profile')
-            continue
-        named.add(profile)
-        if excluded & {profile.casefold(), f'{profile} {version}'.casefold()}:
-            yield finding([*field, 'profile'], f'{profile} is named in fit_for and in not_fit_for',
-                          'keep it in one of the two lists')
-        near = difflib.get_close_matches(profile.casefold(), ours, 1, 0.85)
-        if profile in ours:
-            if version != ours[profile]:
-                yield finding([*field, 'version'], f'{profile} {version} is not the revision in profiles/',
-                              f'review the goal against revision {ours[profile]}, then update the version')
-        elif near:
-            yield finding([*field, 'profile'], f'{profile} is not a profile ID; {near[0]} is', f'write {show(near[0])}')
-        else:
-            yield finding(field, f'{profile} {version} is not a profile of this repository, so it is not checked here',
-                          'check it with the tool that owns this profile', 'advice')
+        key, full = profile.casefold(), f'{profile} {version}'
+        same = [name for name in ours if re.sub(r'[\s_-]', '', name) == re.sub(r'[\s_-]', '', key)]
+        close = difflib.get_close_matches(profile, ours, 1, 0.85)
+        if key in named or full.casefold() in named:
+            yield finding([*field, 'profile'], f'{profile} is named {named.get(key) or named[full.casefold()]}', 'keep one entry')
+        elif same and profile != same[0]:
+            yield finding([*field, 'profile'], f'{profile} is not spelled like the profile ID', f'write {show(same[0])}')
+        elif same and version != ours[profile]:
+            yield finding([*field, 'version'], f'{full} is not the revision in profiles/',
+                          f'review the goal against revision {ours[profile]}, then update the version')
+        elif not same:
+            yield finding(field, f'{full} is not a profile of this repository, so it is not checked here',
+                          (f'did you mean {show(close[0])}? If not, ' if close else '') + 'check it with the tool that owns it', 'advice')
+        named.setdefault(key, 'twice')
     left_out = [name for name in ('size', 'origin') if name not in d['interface']]
     if left_out:
-        yield finding(['interface'], f"the definition does not state {' and '.join(left_out)}, so "
-                      f"{'they are' if len(left_out) == 2 else 'it is'} not checked",
+        yield finding(['interface'], f"not checked, because the definition does not state it: {' and '.join(left_out)}",
                       'add interface.size in metres and interface.origin, or check them by hand', 'advice')
     if d['status'] == 'trial':
         yield finding(['status'], 'trial values must not be published' if published else 'trial: the values are not approved',
@@ -187,90 +173,99 @@ def meaning_findings(d, schema, published):
 
 def check(d, published=False):
     """Findings for one definition as read by read(). ``published``: trial values are refused."""
-    try:
-        import jsonschema  # noqa: F401
-    except ImportError:
-        raise RunError('jsonschema is missing; install it to check definitions')
-    out = [finding(path, 'written more than once: ' + ', '.join(map(show, values)),
-                   'keep one entry; one capability has one owner' if path[0] == 'capabilities' else 'keep one entry')
-           for path, values in walk(d) if isinstance(values, Twice)]
-    if out:
-        return out
     schema = json.loads(SCHEMA.read_text(encoding='utf-8'))
-    out = list(schema_findings(d, schema))
-    if out:
-        return out
-    first = {}   # one finding per field: the first one leads to the repair
-    for f in [*value_findings(d), *meaning_findings(d, schema, published)]:
-        first.setdefault(f['field'], f)
-    return list(first.values())
+    found = list(schema_findings(d, schema)) or [*value_findings(d), *meaning_findings(d, schema, published)]
+    first = {f['field']: f for f in reversed(found)}   # one finding per field: the first one leads to the repair
+    return [f for f in found if first[f['field']] is f]
 
 
 # ---------------------------------------------------------------- the definition and the USD file
 
 def file_findings(stage, usd_file):
-    """Files that are not there and other composition errors, at or below the asset root and in the saved
-    variant selection. Second value: a USD file is missing, so the asset is incomplete."""
+    """Files that cannot be opened and other composition errors, at or below the asset root and in the saved variant
+    selection. Then whether a USD file is missing, and whether one lies on a server that is not reached here."""
     from pxr import Sdf, Usd
-    folder, root = Path(usd_file).absolute().parent, stage.GetDefaultPrim()
-    broken, textures = {}, {}
+    folder, root, out, stop, remote = Path(usd_file).absolute().parent, stage.GetDefaultPrim(), {}, False, False
+    written = {f'@{layer.ComputeAbsolutePath(name)}@': name for layer in stage.GetUsedLayers()
+               for name in layer.GetCompositionAssetDependencies()}
+
+    def add(message, following=MISSING_FILE, severity='reject'):
+        out[message] = finding(['files'], message, following, severity)
     for error in stage.GetCompositionErrors():
-        at, text = error.rootSite.path, str(error).strip().rstrip('.')
+        at, text, kind = error.rootSite.path, str(error).strip().rstrip('.'), error.errorType.name
         if root and at != Sdf.Path.absoluteRootPath and not at.HasPrefix(root.GetPath()):
-            continue   # for example the preview environment beside the asset (CC-00a)
-        named = re.search('@(.+?)@', text) if error.errorType.name in ('ErrorType_InvalidAssetPath', 'ErrorType_InvalidSublayerPath') else None
-        if not named:
-            broken[text] = 'have the owner correct this reference; then run the check again'
+            continue   # beside the asset, so a consumer does not get it
+        named = [name for name in written if name in text] if kind.endswith(('AssetPath', 'SublayerPath')) else []
+        file = min(named, key=text.index, default='')
+        if '://' in written.get(file, ''):
+            remote = True
+            add(f'{written[file]} cannot be checked here. So size, origin and what is absent in the asset are not checked either',
+                SERVER, 'advice')
             continue
-        name, there = named[1], os.path.exists(named[1])
-        if os.path.isabs(name) and Path(name).drive.lower() == folder.drive.lower():
+        name = file.strip('@')
+        what = 'cannot be opened as USD' if os.path.exists(name) else 'is missing'
+        if name and Path(name).drive.lower() == folder.drive.lower():
             name = os.path.relpath(name, folder).replace('\\', '/')
-        broken[f"{name} {'cannot be opened as USD' if there else 'is missing'}"] = MISSING_FILE
-    for prim in Usd.PrimRange(root, Usd.TraverseInstanceProxies()) if root and not broken else ():
+        if kind.endswith('SublayerPath') and PREVIEW.search(name):
+            add(f'{name} {what}. It holds only the preview environment', severity='advice')
+            continue
+        stop = True
+        add(f'{name} {what}') if name else add(text, 'have the owner correct this reference; then run the check again')
+    for prim in Usd.PrimRange(root, Usd.TraverseInstanceProxies()) if root and not stop else ():
         for attribute in prim.GetAuthoredAttributes():
-            if attribute.GetTypeName().type.typeName not in ('SdfAssetPath', 'VtArray<SdfAssetPath>'):
-                continue
-            value = attribute.Get(Usd.TimeCode.EarliestTime()) or ()
-            for file in [value] if isinstance(value, Sdf.AssetPath) else value:
-                # The renderer finds .mdl modules and the tiles of a <UDIM> name by itself.
-                if file.path and not file.resolvedPath and not file.path.endswith('.mdl') and '<' not in file.path:
-                    textures[f"{file.path.removeprefix('./')} is missing (used by {prim.GetPath()})"] = MISSING_FILE
-    return [finding(['files'], message, following) for message, following in {**broken, **textures}.items()], bool(broken)
+            value = attribute.Get() if 'SdfAssetPath' in attribute.GetTypeName().type.typeName else None
+            for file in [value] if isinstance(value, Sdf.AssetPath) else value or ():
+                if '://' in file.path and not file.resolvedPath:
+                    add(f'{file.path} cannot be checked here (used by {prim.GetPath()})', SERVER, 'advice')
+                elif file.path and not file.resolvedPath and not re.search(r'\.mdl$|<', file.path):   # the renderer finds .mdl and <UDIM>
+                    add(f"{file.path.removeprefix('./')} is missing (used by {prim.GetPath()})")
+    return list(out.values()), stop, remote
 
 
-def state(stage, path):
+def state(stage, path, remote):
     """What keeps a prim out of the asset, as (what the USD file has, next step), or None."""
     for step in path.GetPrefixes():
         prim = stage.GetPrimAtPath(step)
-        if not prim:
-            return 'nothing', 'have the owner add this part to the USD file, or correct our name for it in the definition'
-        if not prim.IsActive():
+        if prim and not prim.IsActive():
             return f'{step} switched off (active = false)', 'have the owner switch it on'
-        if not prim.IsDefined() or prim.IsAbstract():
-            return f'{step} only as an "over" or a "class", so it does not appear', 'have the owner define it with "def"'
-    return None
+        if prim and prim.IsDefined() and not prim.IsAbstract():
+            continue
+        if remote:
+            return None   # the definition can stand in the file on the server
+        return ((f'{step} only as an "over" or a "class", so it does not appear', 'have the owner define it with "def"') if prim else
+                ('nothing', 'have the owner add this part to the USD file, or correct our name for it in the definition'))
 
 
 def bounds(root):
-    """Box of all visible geometry as a consumer gets it: with the root's own transform, from the points
-    and not from stored extents."""
+    """Box of the visible geometry as a consumer gets it: with the root's own transform, at the default time, from the
+    points and not from stored extents. Proxies count only when there is nothing else. Then the first prim with a point
+    that is no number, and the first turned basic shape, whose box is too large."""
     from pxr import Gf, Usd, UsdGeom
-    time = Usd.TimeCode.EarliestTime()
-    cache, box = UsdGeom.XformCache(time), Gf.Range3d()
+    time, boxes, broken, turned = Usd.TimeCode.Default(), (Gf.Range3d(), Gf.Range3d()), '', ''
+    cache = UsdGeom.XformCache(time)
     above = cache.GetParentToWorldTransform(root).GetInverse()
     prims = iter(Usd.PrimRange(root, Usd.TraverseInstanceProxies()))
     for prim in prims:
-        if prim.IsA(UsdGeom.PointInstancer):
+        instancer, points = prim.IsA(UsdGeom.PointInstancer), None
+        if instancer:
             prims.PruneChildren()
         elif not prim.IsA(UsdGeom.Gprim):
             continue
         shape = UsdGeom.Boundable(prim)
         if shape.ComputeVisibility(time) == 'invisible' or shape.ComputePurpose() == 'guide':
             continue
-        extent = UsdGeom.Boundable.ComputeExtentFromPlugins(shape, time, cache.GetLocalToWorldTransform(prim) * above)
+        place = cache.GetLocalToWorldTransform(prim) * above
+        if prim.IsA(UsdGeom.PointBased):
+            points = UsdGeom.PointBased(prim).GetPointsAttr().Get(time)
+            if points and points - points != points - points:   # only true for NaN and infinity
+                broken = broken or prim.GetPath()
+        elif not instancer and not prim.IsA(UsdGeom.Cube) and any(
+                sum(abs(v) > 1e-6 for v in place.GetRow3(i).GetNormalized()) > 1 for i in range(3)):
+            turned = turned or prim.GetPath()
+        extent = UsdGeom.Boundable.ComputeExtentFromPlugins(shape, time, place)
         if extent:
-            box.UnionWith(Gf.Range3d(Gf.Vec3d(extent[0]), Gf.Vec3d(extent[1])))
-    return box
+            boxes[shape.ComputePurpose() == 'proxy'].UnionWith(Gf.Range3d(Gf.Vec3d(extent[0]), Gf.Vec3d(extent[1])))
+    return boxes[boxes[0].IsEmpty()], broken, turned
 
 
 def near(have, want, side):
@@ -280,12 +275,15 @@ def near(have, want, side):
 def size_findings(face, root, unit):
     """Size and origin in metres."""
     from pxr import UsdGeom
-    if 'size' not in face and 'origin' not in face:
+    box, broken, turned = bounds(root)
+    if broken:
+        yield finding(['geometry'], f'{broken} has a point that is not a finite number', 'have the owner export this mesh again')
         return
-    box = bounds(root)
-    if box.IsEmpty():
-        yield finding(['interface', 'size' if 'size' in face else 'origin'], 'the USD file holds no visible geometry to measure',
-                      'have the owner add the geometry or make it visible')
+    stated = [name for name in ('size', 'origin') if name in face]
+    if stated and box.IsEmpty():
+        yield finding(['interface', stated[0]], 'the USD file holds no visible geometry to measure at the default time',
+                      'have the owner add the geometry, make it visible, or write a default value beside its animation')
+    if not stated or box.IsEmpty():
         return
     size, place = [v * unit for v in box.GetSize()], [-v * unit for v in box.GetMin()]
     metres = lambda values: '[' + ', '.join(f'{round(v, 6) + 0:.4g}' for v in values) + '] m'
@@ -299,22 +297,26 @@ def size_findings(face, root, unit):
         if same_shape and not all(near(h / ratio, w, w) for h, w in zip(size, want)):
             advice.append('the sides are in another order. If the definition is right, the geometry comes from a file with '
                           'another up axis: have the owner turn the geometry')
-        yield finding(['interface', 'size'], f'the definition says {metres(want)}, the USD file has {metres(size)}',
+        if turned:
+            advice.append(f'{turned} is a turned cylinder, sphere or other basic shape. The check measures the box around it, '
+                          'which can be too large: measure this shape by hand')
+        yield differs('interface.size', metres(want), metres(size),
                       '; '.join(advice) or 'measure the asset; then update the definition, or have the owner correct the geometry')
         return   # the origin can only be judged in the right box
-    if 'origin' not in face:
-        return
-    target = face['origin']
+    target = face.get('origin', place)
     if isinstance(target, str):
         target = [s / 2 for s in size]
         if face['origin'] == 'bottom centre':
             target['XYZ'.index(face['up_axis'])] = 0
     if not all(near(p, t, s) for p, t, s in zip(place, target, size)):
-        moved = any(UsdGeom.Xformable(root).GetLocalTransformation().ExtractTranslation()) if root.IsA(UsdGeom.Xformable) else False
-        yield finding(['interface', 'origin'], f"the definition says {show(face['origin'])}, which is {metres(target)} from the "
-                      f'lowest corner of the box; the USD file has {metres(place)}',
-                      'the asset root itself is moved: have the owner remove its translation' if moved else
+        moved = root.IsA(UsdGeom.Xformable) and any(UsdGeom.Xformable(root).GetLocalTransformation().ExtractTranslation())
+        yield differs('interface.origin', f"{show(face['origin'])}, which is {metres(target)} from the lowest corner of the box",
+                      metres(place), 'the asset root itself is moved: have the owner remove its translation' if moved else
                       'have the owner move the geometry below the root, or update the definition')
+
+
+def differs(field, want, have, following):
+    return finding([field], f'the definition says {want}, the USD file has {have}', following)
 
 
 def drift(d, usd_file):
@@ -327,59 +329,52 @@ def drift(d, usd_file):
         stage = Usd.Stage.Open(str(usd_file))
     except Tf.ErrorException as exc:
         raise RunError(f'cannot open {usd_file}: ' + '; '.join(str(getattr(e, 'commentary', e)) for e in exc.args))
-    out, incomplete = file_findings(stage, usd_file)
-    if incomplete:
+    out, stop, remote = file_findings(stage, usd_file)
+    if stop:
         return out   # what is missing in the asset may stand in the missing file
-    root = stage.GetDefaultPrim()
+    root, name = stage.GetDefaultPrim(), Path(usd_file)
     if not root:
-        raise RunError(f'{usd_file} has no default prim, so there is no asset to compare; have the owner set it')
-    face, info, name = d['interface'], root.GetAssetInfo(), Path(usd_file)
+        raise RunError(f'{usd_file} has no default prim, so there is no asset to compare; '
+                       + (out[0]['message'] if remote else 'have the owner set it'))
     if name.stem not in (d['asset'], f"AssetROOT_{d['asset']}") or not name.suffix.lower().startswith('.usd'):
         out.append(finding(['asset'], f"the definition says {show(d['asset'])}, the USD file is named {show(name.name)}",
                            f"compare with the file of this asset, or have the owner name it {d['asset']}.usda "
                            f"or AssetROOT_{d['asset']}.usda (CC-26)"))
-    off = state(stage, root.GetPath())
+    off = state(stage, root.GetPath(), remote)
     if off:
         return [*out, finding(['asset'], f'the USD file has the asset root {off[0]}', off[1])]
 
+    face, info = d['interface'], root.GetAssetInfo()
     labels = UsdSemantics.LabelsAPI(root, 'class').GetLabelsAttr().Get() if root.HasAPI(UsdSemantics.LabelsAPI, 'class') else []
+    unit, up = UsdGeom.GetStageMetersPerUnit(stage), str(UsdGeom.GetStageUpAxis(stage))   # with the OpenUSD fallback
     rows = [('kind', d['kind'], kind_of(root), 'kind'),
-            ('class', sorted(d['class']), sorted(labels or []), 'SemanticsLabelsAPI:class with its labels')]
+            ('class', sorted(d['class']), sorted(labels or []), 'SemanticsLabelsAPI:class with its labels'),
+            ('interface.meters_per_unit', face['meters_per_unit'], stage.HasAuthoredMetadata('metersPerUnit') and unit, 'metersPerUnit'),
+            ('interface.up_axis', face['up_axis'], stage.HasAuthoredMetadata('upAxis') and up, 'upAxis')]
     rows += [(f'source.{k}', v, info.get(ASSET_INFO[k]), f'assetInfo {ASSET_INFO[k]}') for k, v in d['source'].items()]
     for field, want, have, place in rows:
-        if not have:
-            out.append(finding([field], f'the definition says {show(want)}, the USD file has nothing',
-                               f'have the owner write {place} on the asset root {root.GetPath()}'))
-        elif want != have:
+        metadata = field.startswith('interface.')
+        if not have and (metadata or not remote):
+            out.append(differs(field, show(want), 'nothing', f'{place} is not written in the file: have the owner add it '
+                               + ('if the geometry is built this way' if metadata else f'on the asset root {root.GetPath()}')))
+        elif have and want != have and not (isinstance(have, float) and math.isclose(want, have, rel_tol=1e-6)):
             as_text = field.startswith('source.') and not isinstance(have, str)
-            out.append(finding([field], f'the definition says {show(want)}, the USD file has {show(have)}',
-                               f'have the owner store {place} as text (string)' if as_text else DIFFERENT))
-
-    unit, up = UsdGeom.GetStageMetersPerUnit(stage), str(UsdGeom.GetStageUpAxis(stage))
-    for field, key, same in (('meters_per_unit', 'metersPerUnit', math.isclose(face['meters_per_unit'], unit, rel_tol=1e-6)),
-                             ('up_axis', 'upAxis', face['up_axis'] == up)):
-        if not stage.HasAuthoredMetadata(key):
-            out.append(finding(['interface', field], f'the definition says {show(face[field])}, {key} is not written in the file',
-                               f'have the owner check that the geometry is built this way and add {key} = {show(face[field])} to the USD file'))
-        elif not same:
-            out.append(finding(['interface', field], f'the definition says {show(face[field])}, the USD file has '
-                               + show(unit if key == 'metersPerUnit' else up), 'update the definition if the file is right, or have '
-                               'the owner convert the asset; a new value alone does not change the geometry'))
-    for part in face.get('parts', {}):
-        off = state(stage, root.GetPath().AppendPath(part))
-        if off:
-            out.append(finding(['interface', 'parts', part], f'the definition says {show(part)}, the USD file has {off[0]}', off[1]))
-    out += size_findings(face, root, unit if stage.HasAuthoredMetadata('metersPerUnit') else face['meters_per_unit'])
+            out.append(differs(field, show(want), show(have), f'have the owner store {place} as text (string)' if as_text else
+                               DIFFERENT + ('. A new value alone does not change the geometry' if metadata else '')))
+    parts = {part: state(stage, root.GetPath().AppendPath(part), remote) for part in face.get('parts', {})}
+    out += [differs(f'interface.parts.{part}', show(part), *off) for part, off in parts.items() if off]
+    out += size_findings({} if remote else face, root, unit if stage.HasAuthoredMetadata('metersPerUnit') else face['meters_per_unit'])
 
     # Layers of the asset itself, also behind a payload or reference on its root. Child assets have their own definition.
     # ContentsLyr only collects the role files (CC-05a), so it needs no owner.
-    layers = [layer for arc in Usd.PrimCompositionQuery(root).GetCompositionArcs() for layer in arc.GetTargetNode().layerStack.layers]
-    for role in sorted({role_of(layer.realPath)[0] for layer in layers} - {None, 'ContentsLyr'} - set(d['capabilities'])):
-        known = role in ROLE_CATALOGUE
-        out.append(finding(['capabilities', role], 'the USD file has a layer with this role, the definition names no owner' if known else
-                           'the USD file has a layer with this name, which is not a role of the CC-20 catalogue',
-                           'name its owner in the definition, or have the owner of the asset remove the layer' if known else
-                           'have the owner rename the layer to one of these roles, then name its owner: ' + ', '.join(ROLE_CATALOGUE)))
+    arcs = Usd.PrimCompositionQuery(root).GetCompositionArcs()
+    for role in sorted({role_of(layer.realPath)[0] for arc in arcs for layer in arc.GetTargetNode().layerStack.layers}
+                       - {None, 'ContentsLyr'} - set(d['capabilities'])):
+        out.append(finding(['capabilities', role], *(
+            ('the USD file has a layer with this role, the definition names no owner',
+             'name its owner in the definition, or have the owner of the asset remove the layer') if role in ROLE_CATALOGUE else
+            ('the USD file has a layer with this name, which is not a role of the CC-20 catalogue',
+             'have the owner rename the layer to one of these roles, then name its owner: ' + ', '.join(ROLE_CATALOGUE)))))
     return out
 
 
@@ -391,7 +386,8 @@ def run(name, usd_file):
     if usd_file and not wrong:
         found += drift(d, usd_file)
     bad = any(f['severity'] == 'reject' for f in found)
-    print(f"{'FAIL' if bad else 'PASS'} {Path(name).name}")
+    open_files = ', but some files were not checked' if not bad and any(f['field'] == 'files' for f in found) else ''
+    print(f"{'FAIL' if bad else 'PASS'} {Path(name).name}{open_files}")
     for f in found:
         print(f"  {f['severity'].upper():6} {show(f['field'])[1:-1] or 'definition'}: {f['message']}. Next: {f['next']}.")
     if usd_file and wrong:
@@ -414,11 +410,8 @@ def main(argv=None):
     for name in files:
         try:
             code = max(code, 0 if run(name, args.published) else 1)
-        except RunError as exc:
-            print(f'run failed: {exc}', file=sys.stderr)
-            code = 2
         except Exception as exc:   # a crash must not look like a finding
-            print(f'run failed: {name}: {type(exc).__name__}: {exc}', file=sys.stderr)
+            print('run failed:', exc if isinstance(exc, RunError) else f'{name}: {type(exc).__name__}: {exc}', file=sys.stderr)
             code = 2
     return code
 

@@ -60,7 +60,8 @@ asset is made to be placed in such a scene; do not name one that excludes what t
 asset needs. Check with `python tools/asset_definition.py <definition>`, and add
 `--published <asset.usda>` to report differences from the USD file; this refuses
 `trial` definitions. Follow the next step of each finding and repair missing files
-first. Exit code 2 means the check did not run. A pass covers only the fields of the
+first. Exit code 2 means the check did not run. When the result says that some files
+were not checked, say so and never report them as passed. A pass covers only the fields of the
 definition: materials, variants, ports, physics and fitness stay unchecked. Report
 drift to the owner; do not change either file to make the check pass.
 

@@ -79,7 +79,7 @@ finished USD file. Read the definition as data only.
 | `interface`: optional `size` | Overall size [x, y, z] in metres | Compared with the bounding box |
 | `interface`: optional `origin` | Place of the origin in that box | Compared with the bounding box |
 | `interface`: optional `parts` | Our prim path for each supplier name | Each part must be there, active and defined |
-| `goal`: `fit_for` with `profile` and `version` | Profiles the asset is made for | Known profiles are checked by ID and version. Others are reported as not checked |
+| `goal`: `fit_for` with `profile` and `version` | Profiles the asset is made for | Known profiles are checked by ID and version. Others are reported as not checked; a similar name gives the question "did you mean" |
 | `goal`: `not_fit_for` | Uses the asset is not made for | Must not contradict `fit_for` |
 | `capabilities` | One owner per CC-20 role | Each role layer in the USD file needs an owner |
 
@@ -87,7 +87,9 @@ finished USD file. Read the definition as data only.
 (at the bottom along the up-axis), `"centre"` or a point [x, y, z] in metres, measured
 from the corner of the box with the lowest x, y and z. The check measures the visible
 geometry from its points, as a consumer gets it by reference. So a move of the asset
-root counts. The tolerance is 1 % of each side and at least 0.1 mm. Size and origin
+root counts. It uses the default time value and not the first animation sample. Proxy
+geometry counts only when there is no other geometry. The tolerance is 1 % of each side
+and at least 0.1 mm, so parts thinner than 0.1 mm are not compared well. Size and origin
 reveal a wrong unit, a file used without conversion and a moved asset. Without them the
 check reports that they are not checked.
 
@@ -108,21 +110,31 @@ python tools/asset_definition.py <definition.json> --published <asset.usda>
 
 Missing files come first, because everything else can follow from them. Each finding
 names the field and the next step. Exit code 0 means pass, 1 means findings and 2 means
-that a file could not be read or a package is missing.
+that a file could not be read, holds one key twice or needs a missing package.
+
+A file on a server, with an address such as `omniverse://` or `https://`, gives advice
+when it cannot be opened from here. The result line then says that some files were not
+checked. If it is a USD file, size, origin and values that are absent here are not
+compared. Run the check again where the server can be reached.
 
 ### What is not checked
 
-A pass says only that the fields above agree. The definition has no fields for:
+A pass says only that the fields above agree. These lists name the gaps that are known
+today; there can be more. The definition has no fields for:
 
 - materials, colours and textures. A missing texture file is reported
 - variants. Only the variant selection saved in the USD file is looked at
 - connection points and ports, because CC-33 has no pinned port schema
 - mass, collision and other physics
 - level of detail, polygon count and animation
+- controls that a consumer may use, for example public attributes and variant sets
+- the files and assets that the asset depends on. Only missing files are reported
 
 The check also does not see:
 
 - whether the asset meets its goal, and whether a part has the right shape or any geometry
+- the name and the type of the root prim. A root prim `Pump` in `StorageBox.usda` passes
+- applied API schemas, except the class labels, and class prims
 - parts, revisions and other values that exist only in the USD file
 - whether an owner in the definition has a layer or a section in the file
 - role layers of child assets and parts. Layers of the asset itself are seen, also
@@ -132,6 +144,11 @@ The check also does not see:
 - missing files outside the asset root, for example in a preview environment (CC-00a)
 - the exact size of a rotated cylinder, sphere or other basic shape. Its box is
   measured, which can be larger. Meshes are measured by their points
+- the size of volumes, and of geometry that has only animation samples and no default value
+
+An imported package (CC-25) whose file name holds a hyphen or a version, for example
+`storage-box.usda` or `StorageBox_v02.usda`, is refused today, because its file name is
+not our name for the asset.
 
 The [contract checker](../tools/contract_check.py) covers further rules, for example the
 kinds inside an asset. Add a field with the first asset that needs it. No writer or
