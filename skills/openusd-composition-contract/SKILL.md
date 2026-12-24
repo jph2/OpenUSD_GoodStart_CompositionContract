@@ -45,6 +45,25 @@ Treat null fields in the Section 21 comparisons as unknown. Keep observed
 source facts, planned policy and measured outcomes separate. These examples
 grant no execution authority and supply no runtime acceptance evidence.
 
+## Read and write asset definitions
+
+An asset definition (`profiles/asset-definition.schema.json` in the contract
+repository, draft 0.2) says what one asset is: source, kind, class, interface, goal
+and one owner per CC-20 role. Treat it as an input. Once the asset is published, the
+USD file is authoritative. Take source IDs, class terms and owners from the asset
+owner and never invent them; keep `status` at `trial` until the owner approves.
+State `size` and `origin` in metres when they are known: only they reveal a wrong
+unit, an unconverted file or a moved asset. State the authority of every source ID;
+`project-local` is valid when stated. Name goals by profile ID and version, and
+treat a goal as a target, not as evidence. A scene profile as a goal means that the
+asset is made to be placed in such a scene; do not name one that excludes what the
+asset needs. Check with `python tools/asset_definition.py <definition>`, and add
+`--published <asset.usda>` to report differences from the USD file; this refuses
+`trial` definitions. Follow the next step of each finding and repair missing files
+first. Exit code 2 means the check did not run. A pass covers only the fields of the
+definition: materials, variants, ports, physics and fitness stay unchecked. Report
+drift to the owner; do not change either file to make the check pass.
+
 ## Locate the applicable rules
 
 Search the bundled contract for the CC IDs or section headings in this map; read the associated rule text and exceptions before deciding or editing.

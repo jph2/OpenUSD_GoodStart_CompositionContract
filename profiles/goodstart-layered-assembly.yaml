@@ -1,15 +1,15 @@
 # GoodStart design example. Read as data only. No execution or publication authority.
 format: "composition-profile/0.1"
 id: goodstart.layered-assembly
-revision: "0.1.0"
+revision: "0.2.0"
 status: draft
 kind: project_profile
 comparison_label: "OpenUSD GoodStart Composition Contract project/sample set 0.2.0 — nested scene and assembly authoring"
 source:
   title: OpenUSD GoodStart Composition Contract
-  version: "0.3.1"
-  document: "https://github.com/jph2/OpenUSD_GoodStart_CompositionContract/blob/cb19d70382eb363ace42eaa85d918e345d4cde30/CompositionContract.md"
-  sha256_lf_utf8: ef0cfa7412e31132267c7285f7205e50c456eb52afc133a040858a4e7c5523e2
+  version: "0.4.0"
+  document: "https://github.com/jph2/OpenUSD_GoodStart_CompositionContract/blob/b80291a80774b8b1166c94b6270ef56c32df50a2/CompositionContract.md"
+  sha256_lf_utf8: 31d63eb7eb699d237092bcabfeb7dc0857033acfa76feb3f4548e8ae50c9f940
 scope:
   unit: scene
   purpose: Place repeated assets, configure public options and preserve manual work across regeneration.
@@ -22,7 +22,7 @@ composition:
   asset_entrypoints:
     leaf: "<Name>.usda"
     composed: "AssetROOT_<Name>.usda"
-    require: [declared_prim, prim_type, units, up_axis, origin, dependencies, public_controls, fitness, exclusions]
+    require: [declared_prim, prim_type, root_kind, class_labels, source_identity, relied_on_api_schemas, public_ports, overridable_class_prims, units, up_axis, origin, dependencies, public_controls, fitness, exclusions]
   arcs:
     placement: reference
     target: published_asset_interface
@@ -66,9 +66,9 @@ composition:
       file: "020_BASE_LYR/GeoLyr.usda"
       owner: assembly_producer
       context: scene_structure
-      fields: [hierarchy, typed_mounts, asset_arcs]
+      fields: [hierarchy, scene_root_kind, group_kind_on_model_parents, typed_mounts, asset_arcs]
       update: regenerate_owned_fields
-  asset_owned: [intrinsic_transforms, geometry_content, materials, variant_implementations]
+  asset_owned: [root_kind, class_labels, source_identity, ports, intrinsic_transforms, geometry_content, materials, variant_implementations]
   conflict_policy:
     default: reject_undeclared_overlap
     manual_vs_generated: require_single_active_owner_per_selection
@@ -90,11 +90,12 @@ regeneration:
   session: transient_until_explicit_save
   kit: preserve_declared_viewport_environment_render_and_edit_target
 evaluation:
-  required_inputs: [resolved_names, role_owners, mount_paths, input_schema, occurrence_map, units, up_axis, origin, usd_version, kit_build, resolver, load_rules, variant_selections, session_state, time_range]
+  required_inputs: [resolved_names, role_owners, mount_paths, input_schema, occurrence_map, units, up_axis, origin, class_taxonomies, source_id_scope, usd_version, kit_build, resolver, load_rules, variant_selections, session_state, time_range]
   checks:
     - {id: interface, rules: [CC-00, CC-04, CC-05, CC-05a, CC-26], expect: Selected asset interfaces resolve with public controls discoverable under declared load rules.}
     - {id: placement, rules: [CC-02, CC-05b, CC-05c, CC-06, CC-27], expect: Distinct coincident occurrences retain their identities and expected world transforms.}
     - {id: configuration, rules: [CC-08, CC-08a, CC-23], expect: Each scenario controls its intended fields without a stronger local opinion masking it.}
+    - {id: ontology, rules: [CC-27, CC-31, CC-32, CC-33], expect: "Model traversal reaches every placed asset; each asset root carries its own kind, class labels and source identity; no consumer repeats or overrides the kind; connections and relationships target public paths."}
     - {id: ownership, rules: [CC-01, CC-13, CC-17, CC-20, CC-21], expect: Inspect authored fields and variant contexts at their declared owners after reopening.}
     - {id: regeneration, rules: [CC-25, CC-27, CC-29], expect: A shared revision reaches all linked occurrences while a placement edit affects only its owner and downstream work survives.}
     - {id: target, rules: [CC-01, CC-11, CC-12], expect: Reopen in the named Kit build and verify the edit target and preserved presentation settings.}

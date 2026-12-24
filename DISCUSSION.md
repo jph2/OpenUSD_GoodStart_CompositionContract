@@ -13,6 +13,25 @@ All questions remain open for collaborative review. The current CC rules are the
 
 ## Decision record
 
+- 2026-12-24 — The layered assembly profile moves from Contract 0.3.1 to 0.4.0 and from revision 0.1.0 to 0.2.0. It named 0.3.1 because it was written on 2026-12-14, eight days before 0.4.0, and a new Contract version needs a review before a profile follows it. Each rule the profile names was compared between both versions. No rule was removed. The Contract text itself is unchanged.
+
+  | Rule | 0.3.1 to 0.4.0 | Effect on the profile |
+  |---|---|---|
+  | CC-31 | added: kind for each composition role, and a model hierarchy without gaps | GeoLyr owns the scene root kind and `group` on parents of models. Each asset owns its root kind. |
+  | CC-32 | added: class labels belong to the asset | Class labels are asset-owned and part of the asset interface. Taxonomies are a required input. |
+  | CC-33 | added: ports, connections, class arcs and relationships | Ports are asset-owned. The asset interface declares ports and class prims that others may override. |
+  | CC-01 | changed: GeoLyr writes `group` and never overrides the kind of a referenced asset | The GeoLyr fields and the new ontology check say so. |
+  | CC-04 | changed: the interface also declares kind, API schemas, class labels, source identity and ports | Added to the required interface fields. |
+  | CC-12, section 9 | changed: three planned acceptance points for kind, labels and connection targets | New check `ontology`. |
+  | CC-13 | changed: owner, role and layer are three separate things | None. The profile already lists them separately. |
+  | CC-20 | informative mapping of capability groups added; no new requirement | None. |
+  | CC-25, asset-interface checklist | changed: new row Ontology | Covered by the fields for CC-04. |
+  | CC-27 | changed: provisional storage for source, occurrence and physical-instance IDs | Source identity is asset-owned. The source ID scope is a required input. Occurrence IDs stay in IdentityLyr. |
+  | All other rules | rule text unchanged; the notes on examples and planned checks were updated | None. |
+  | Removed | none | None. |
+
+- 2026-12-24 — **Proposal, waiting for owner review.** Asset definition, draft 0.2: a [schema, three invented examples](profiles/README.md#asset-definition) and a read-only check that compares a definition with the finished USD file. It adds no Contract rule and changes no version. Capabilities are named by their CC-20 role, so no second list of names is needed. Size and origin are optional and catch wrong units, unconverted files and moved assets. Materials, variants and connection points have no field yet; the guide lists all gaps. Classes, source IDs and owners in the examples are invented. Open for the owner: decide whether an asset that is meant for simulation names a SimReady profile as its goal, whether size and origin become required, and whether a later Contract version requires a definition for each published asset.
+
 - 2026-12-22 — Jan adopted the ontology reading of TutorialBuilder unit 6.1 (slide "The contract is an ontology") as contract rules, without a review round: he is the only author with write access. Version 0.4.0 adds §26 with CC-31 (kind and a contiguous model hierarchy), CC-32 (classification by semantic labels) and CC-33 (ports, connections, class arcs and relationships), a provisional identifier storage under CC-27, the ontology fields in CC-04 and the asset-interface checklist, and the owner/role/layer distinction under CC-13. The examples do not yet conform; §21 records the gaps.
 
 - 2026-10-11 — Jan requested a reusable skill derived from the composition contract and mandatory synchronization when this repository changes. The maintained package is `skills/openusd-composition-contract`; its version equals the main contract's version, initially 0.2.0. A generated reference and source/file hashes preserve the exact content baseline, while the maintained SKILL.md supplies task routing and operating guidance. AGENTS.md requires semantic review plus regeneration and personal-installation synchronization in the same task. The main contract remains the rule owner; this adds no USD enforcement or new CC semantics.

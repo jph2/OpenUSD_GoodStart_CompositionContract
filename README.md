@@ -50,7 +50,11 @@ The [layered assembly profile](profiles/goodstart-layered-assembly.yaml)
 shows how three placements can share an asset while keeping generated
 transforms, selections and manual edits under separate owners.
 [Reading guide](profiles/README.md) explains the choices and unresolved
-project inputs. This is a draft data example under Contract 0.3.1.
+project inputs. This is a draft data example under Contract 0.4.0.
+
+An [asset definition](profiles/README.md#asset-definition) does the same for one
+asset: one small file with source, kind, class, interface, goal and the owner of
+each capability. The schema and three invented examples are drafts.
 
 ### The composition ontology
 
@@ -252,7 +256,7 @@ The contract was moved from TutorialBuilder. Its VariantSetups paper and A–H s
 
 Start with [SceneROOT_Example.usda](examples/01_LayeredScene/SceneROOT_Example.usda), Jan's supplied Omniverse starting scene with the example assets composed under `/World`. The package contains demo and starter layers, Cube/Cone packages, a nested DisplayPair assembly, shared asset materials, scene contributions, data, explicit review exceptions and draft JSON contracts. The supplied environment, viewport cameras and render state remain the startup baseline. Its two textures are bundled; OmniPBR and RTX features require a compatible Omniverse application. `SceneROOT_Manual.usda` is an independent root with the same direct work-layer stack.
 
-[tools/build_example.py](tools/build_example.py) reproduces this setup from the retained [Omniverse template](templates/Omniverse/README.md) through OpenUSD 26.08 APIs. Default-entrypoint read-back is recorded; full acceptance and Omniverse review are pending. No general inspector, repair engine, ownership-routing extension or pipeline integration is implemented. [tools/contract_check.py](tools/contract_check.py) is a first read-only contract checker: it turns precise CC-04/20/26/27/31/32 rules into findings with CC ID, prim and layer, proposes safe fixes as dry-run edits and never writes USD ([rules and first results](harness/TOOLING_REQUIREMENTS.md#contract-checker-010)).
+[tools/build_example.py](tools/build_example.py) reproduces this setup from the retained [Omniverse template](templates/Omniverse/README.md) through OpenUSD 26.08 APIs. Default-entrypoint read-back is recorded; full acceptance and Omniverse review are pending. No general inspector, repair engine, ownership-routing extension or pipeline integration is implemented. [tools/contract_check.py](tools/contract_check.py) is a first read-only contract checker: it turns precise CC-04/20/26/27/31/32 rules into findings with CC ID, prim and layer, proposes safe fixes as dry-run edits and never writes USD ([rules and first results](harness/TOOLING_REQUIREMENTS.md#contract-checker-010)). [tools/asset_definition.py](tools/asset_definition.py) checks [asset definitions](profiles/README.md#asset-definition) and compares one with its published USD file, also read-only.
 
 ### Payload interfaces and extensive instancing
 

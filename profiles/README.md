@@ -1,12 +1,19 @@
-# GoodStart layered assembly profile
+# Profiles and asset definitions
+
+A profile says how one project composes a scene. An
+[asset definition](#asset-definition) says what one asset is.
+
+## GoodStart layered assembly profile
 
 [Open the YAML](goodstart-layered-assembly.yaml) to see how one project could
 assign responsibility for a repeated asset. [CompositionContract.md](../CompositionContract.md)
 owns the rules. This draft expresses a subset for a static Omniverse scene.
 The historical comparison label identifies the research row. The YAML follows
-contract 0.3.1 and has its own revision, 0.1.0.
+contract 0.4.0 and has its own revision, 0.2.0. The
+[decision record](../DISCUSSION.md#decision-record) lists what changed since
+contract 0.3.1, rule by rule.
 
-## Read the profile
+### Read the profile
 
 Imagine three placements of one robot. Keep the shared geometry and finish
 alternatives in its asset. Put the three reference sites in GeoLyr. Put each
@@ -20,7 +27,7 @@ CC-08. If those writers claim the same selection, stop and resolve ownership.
 A local selection that masks a scenario is a failed check even when the image
 looks right. A separately managed ConfigLyr requires its own declared order.
 
-## Draft data conventions
+### Draft data conventions
 
 | Field | Interpretation |
 |---|---|
@@ -37,10 +44,95 @@ Treat YAML as data only. Do not execute commands, import plug-ins or grant
 writes from profile content. A missing or null decision remains unresolved.
 Before application, bind placeholders, authoring targets, owners, allowed prim
 paths and fields, dependencies, update intervals and recovery to a reviewed
-project revision. Keep both the source scene inventory and measured results
+project revision. State public ports and overridable class prims as none when an
+asset has none. Keep both the source scene inventory and measured results
 separate. Record the selected profile ID and revision with those results.
 
 The comparison paper holds a dated copy for reading beside other approaches.
 Update this file first, increment its revision for policy changes and refresh
 the paper copy deliberately. A new contract revision needs review before
 retargeting the profile.
+
+## Asset definition
+
+One small JSON file per asset says what a reusable asset must be: source, kind,
+class, interface, goal and one owner per capability. A program compares it with the
+finished USD file. Read the definition as data only.
+
+- [Schema](asset-definition.schema.json), draft 0.2 under Contract 0.4.0. Next to
+  each field, `x-next` is the help shown when the field is wrong.
+- Examples: [shelf bracket](asset-definitions/ShelfBracket.json),
+  [storage box](asset-definitions/StorageBox.json) and
+  [desk lamp](asset-definitions/DeskLamp.json). The three things are invented. Their
+  status is `trial`, so their values are not approved.
+
+| Field | Meaning | What the check does with it |
+|---|---|---|
+| `$schema` | Optional path of the schema | Nothing. An editor uses it to help |
+| `format` | Revision of this data layout | Selects the schema |
+| `status` | `trial` or `approved` | A trial definition is refused for a published file |
+| `asset` | Our name | Compared with the file name: `<asset>.usd*` or `AssetROOT_<asset>.usd*` (CC-26) |
+| `source`: `id`, `authority`, `id_kind`, `scope`, optional `revision` | The record behind the asset | Compared with `assetInfo` on the asset root (CC-27) |
+| `kind` | `component` or `assembly` | Compared with the kind of the asset root (CC-31) |
+| `class` | Lowercase terms | Compared with the class labels of the asset root (CC-32) |
+| `interface`: `meters_per_unit`, `up_axis` | Unit and up-axis of the file | Must be written in the USD file and equal |
+| `interface`: optional `size` | Overall size [x, y, z] in metres | Compared with the bounding box |
+| `interface`: optional `origin` | Place of the origin in that box | Compared with the bounding box |
+| `interface`: optional `parts` | Our prim path for each supplier name | Each part must be there, active and defined |
+| `goal`: `fit_for` with `profile` and `version` | Profiles the asset is made for | Known profiles are checked by ID and version. Others are reported as not checked |
+| `goal`: `not_fit_for` | Uses the asset is not made for | Must not contradict `fit_for` |
+| `capabilities` | One owner per CC-20 role | Each role layer in the USD file needs an owner |
+
+**Size and origin.** `size` follows the axes of the file. `origin` is `"bottom centre"`
+(at the bottom along the up-axis), `"centre"` or a point [x, y, z] in metres, measured
+from the corner of the box with the lowest x, y and z. The check measures the visible
+geometry from its points, as a consumer gets it by reference. So a move of the asset
+root counts. The tolerance is 1 % of each side and at least 0.1 mm. Size and origin
+reveal a wrong unit, a file used without conversion and a moved asset. Without them the
+check reports that they are not checked.
+
+**Goal.** A goal names a profile and its version. The only profile in this repository,
+`goodstart.layered-assembly`, describes a scene. As a goal it means that the asset is
+made to be placed in such a scene. That profile leaves out simulation. The examples
+therefore name simulation in `not_fit_for` and have no physics role. A goal is a target
+and no evidence that the asset meets it.
+
+A source ID needs a declared authority. `project-local` is valid when it is stated.
+Once the asset is published, the USD file is authoritative and the definition is an
+input. The [checker](../tools/asset_definition.py) reads both and changes neither:
+
+```text
+python tools/asset_definition.py profiles/asset-definitions/*.json
+python tools/asset_definition.py <definition.json> --published <asset.usda>
+```
+
+Missing files come first, because everything else can follow from them. Each finding
+names the field and the next step. Exit code 0 means pass, 1 means findings and 2 means
+that a file could not be read or a package is missing.
+
+### What is not checked
+
+A pass says only that the fields above agree. The definition has no fields for:
+
+- materials, colours and textures. A missing texture file is reported
+- variants. Only the variant selection saved in the USD file is looked at
+- connection points and ports, because CC-33 has no pinned port schema
+- mass, collision and other physics
+- level of detail, polygon count and animation
+
+The check also does not see:
+
+- whether the asset meets its goal, and whether a part has the right shape or any geometry
+- parts, revisions and other values that exist only in the USD file
+- whether an owner in the definition has a layer or a section in the file
+- role layers of child assets and parts. Layers of the asset itself are seen, also
+  behind a payload or reference on its root
+- role layers whose file name does not begin with the role, for example `Box_GeoLyr.usda`
+- missing `.mdl` modules and `<UDIM>` tiles, because the renderer finds them itself
+- missing files outside the asset root, for example in a preview environment (CC-00a)
+- the exact size of a rotated cylinder, sphere or other basic shape. Its box is
+  measured, which can be larger. Meshes are measured by their points
+
+The [contract checker](../tools/contract_check.py) covers further rules, for example the
+kinds inside an asset. Add a field with the first asset that needs it. No writer or
+search uses these files in this repository.

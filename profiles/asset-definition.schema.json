@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "asset-definition/0.2",
+  "description": "What one asset is, in one small file. Draft input for writers and checks. Once the asset is published, the USD file is authoritative. x-next is the help that tools/asset_definition.py shows when a field is wrong. The tool also checks what this schema cannot say.",
+  "x-contract": "0.4.0",
+  "x-next": "write one JSON object with the required fields",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "status", "asset", "source", "kind", "class", "interface", "goal", "capabilities"],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "x-next": "write the path or address of this schema, so that an editor can help, or leave the field out"
+    },
+    "format": {
+      "const": "asset-definition/0.2",
+      "x-next": "write \"asset-definition/0.2\", then correct what the check reports next"
+    },
+    "status": {
+      "enum": ["trial", "approved"],
+      "x-next": "write \"trial\"; only the asset owner sets \"approved\""
+    },
+    "asset": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+      "x-next": "write our name for the asset with the letters A to Z, digits and underscores. The file is named after it"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "authority", "id_kind", "scope"],
+      "x-next": "say which record the asset belongs to: id, authority, id_kind and scope",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "\\S",
+          "x-next": "copy the ID from its source system; never invent one"
+        },
+        "authority": {
+          "type": "string",
+          "pattern": "\\S",
+          "x-next": "name the system that issued the ID, or write \"project-local\" when the project issued it"
+        },
+        "id_kind": {
+          "type": "string",
+          "pattern": "\\S",
+          "x-next": "say what the ID identifies, for example \"type\""
+        },
+        "scope": {
+          "type": "string",
+          "pattern": "\\S",
+          "x-next": "say where the ID is unique, for example the project or catalogue"
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "\\S",
+          "x-next": "write the source revision, or leave the field out when it is unknown"
+        }
+      }
+    },
+    "kind": {
+      "enum": ["component", "assembly"],
+      "x-next": "write \"component\" for a single asset or \"assembly\" for one that holds other assets"
+    },
+    "class": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[^A-Z\\s]+$",
+        "x-next": "write each term in lowercase without spaces"
+      },
+      "x-next": "list the class terms the asset owner chose; never guess them from the file name or shape"
+    },
+    "interface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["meters_per_unit", "up_axis"],
+      "x-next": "say how others use the asset: meters_per_unit and up_axis, and if known size, origin and parts",
+      "properties": {
+        "meters_per_unit": {
+          "type": "number",
+          "minimum": 0.000001,
+          "maximum": 1000,
+          "x-next": "write the length of one unit in metres, from 0.000001 to 1000, for example 0.01 for centimetres"
+        },
+        "up_axis": {
+          "enum": ["Y", "Z"],
+          "x-next": "write \"Y\" or \"Z\" as the geometry is built; changing it does not turn the geometry"
+        },
+        "size": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000,
+            "x-next": "write the length in metres, from 0 to 100000"
+          },
+          "contains": {"not": {"const": 0}},
+          "x-next": "write the overall size along x, y and z in metres, for example [0.4, 0.3, 0.2], or leave the field out"
+        },
+        "origin": {
+          "anyOf": [
+            {"enum": ["bottom centre", "centre"]},
+            {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {"type": "number", "minimum": -100000, "maximum": 100000}
+            }
+          ],
+          "x-next": "write \"bottom centre\", \"centre\" or a point [x, y, z] in metres, measured from the corner of the box with the lowest x, y and z"
+        },
+        "parts": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "pattern": "^[^\\s/.:]+(/[^\\s/.:]+)*$",
+            "x-next": "write the part as its prim path below the asset root, for example \"Geometry\" or \"Body/Lid\". Each name starts with a letter or underscore and has no spaces or signs"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "\\S",
+            "x-next": "write the name this part has in the source file"
+          },
+          "x-next": "write one entry per part, our name first and the supplier name second, or leave the field out"
+        }
+      }
+    },
+    "goal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fit_for", "not_fit_for"],
+      "x-next": "say what the asset is for (fit_for) and what it is not for (not_fit_for)",
+      "properties": {
+        "fit_for": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["profile", "version"],
+            "x-next": "refer to a profile by its ID and version; do not copy its content",
+            "properties": {
+              "profile": {
+                "type": "string",
+                "pattern": "\\S",
+                "x-next": "write the profile ID from its registry"
+              },
+              "version": {
+                "type": "string",
+                "pattern": "\\S",
+                "x-next": "write the exact profile version as text"
+              }
+            }
+          },
+          "x-next": "name at least one profile by ID and version. A scene profile means: the asset is made to be placed in such a scene. This is a target and no evidence that the asset meets it"
+        },
+        "not_fit_for": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "\\S",
+            "x-next": "write one use in plain words"
+          },
+          "x-next": "name at least one use the asset is not made for, each only once"
+        }
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "\\S",
+        "x-next": "write exactly one owner as text; split the work into two roles when two owners are needed"
+      },
+      "x-next": "write one entry per role from the CC-20 role catalogue, with its owner. The checker reads the catalogue from tools/contract_check.py"
+    }
+  }
+}

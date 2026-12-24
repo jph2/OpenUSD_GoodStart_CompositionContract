@@ -1,0 +1,29 @@
+{
+  "format": "asset-definition/0.2",
+  "status": "trial",
+  "asset": "DeskLamp",
+  "source": {
+    "id": "example-desk-lamp",
+    "authority": "project-local",
+    "id_kind": "type",
+    "scope": "contract-examples"
+  },
+  "kind": "component",
+  "class": ["desk_lamp"],
+  "interface": {
+    "meters_per_unit": 0.01,
+    "up_axis": "Y",
+    "size": [0.18, 0.45, 0.35],
+    "origin": "bottom centre",
+    "parts": {"Foot": "Lamp foot", "Arm": "Lamp arm", "Arm/Shade": "Lamp shade"}
+  },
+  "goal": {
+    "fit_for": [{"profile": "goodstart.layered-assembly", "version": "0.2.0"}],
+    "not_fit_for": ["simulation", "light planning"]
+  },
+  "capabilities": {
+    "GeoLyr": "geometry-team",
+    "MatLyr": "material-team",
+    "VariLyr": "material-team"
+  }
+}

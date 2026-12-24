@@ -15,7 +15,9 @@ The USD-aware author records a default-entrypoint read-back; full variant, reloc
 ## 3. Deterministic read-only core
 
 The [first YAML example](profiles/README.md) records one static assembly
-profile under Contract 0.3.1. Next compare a second ownership model and
+profile under Contract 0.4.0. An [asset definition](profiles/README.md#asset-definition)
+with a schema, three invented examples and a read-only checker describes single
+assets. Next compare a second ownership model and
 agree required fields, unresolved-value behavior and compatibility before
 implementing a reader. Profile loading and evaluation remain planned.
 

@@ -53,7 +53,7 @@
     "CC-33"
   ],
   "files_sha256": {
-    "SKILL.md": "4350ed8ec80f8b81a7b63f72eeb26412ce63c3c3ac0c9d40df462860c797fe00",
+    "SKILL.md": "01e0ffdf61d6fc045d684b166d6af00f358615d8cd70ab51c0daf116149185a1",
     "agents/openai.yaml": "76a652a2202285ae4c78e46c94f126ed93a858dd3db38b4d46367b36b2653eca",
     "references/CompositionContract.md": "846fbc449dfa8df53e88f12ee4dc590d26e538f33190af3efb26b2f6f945f2b1"
   }

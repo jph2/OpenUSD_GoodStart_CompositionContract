@@ -1,5 +1,56 @@
 # Resume state
 
+## 2026-12-24 — Asset definition draft 0.2 after a review
+
+A review found definitions and USD files that passed although they were wrong. Draft
+0.2 repairs this. The [guide](../profiles/README.md#asset-definition) explains the
+fields, the tolerance and every known gap. The
+[tooling requirements](TOOLING_REQUIREMENTS.md#asset-definition-check) list the checks.
+
+New: optional `size` and `origin` in metres, compared with the bounding box; the file
+name; missing files first and by name; written units and up-axis; stricter numbers,
+names and goals; different advice for a missing and a different value; exit code 2 for
+every run that failed. `x-rules` and `x-drives` are gone, because no code read them.
+A definition with format 0.1 is refused with the next step.
+
+The three examples (shelf bracket, storage box, desk lamp) are invented. They name the
+layered assembly profile as a scene in which they can be placed, and they exclude
+simulation, as that profile does. The profile itself is unchanged at revision 0.2.0.
+
+Checks run with usd-core 26.08: 191 tests pass. In a scratch copy each repair was undone
+on its own (52 cases), and at least one test failed every time. The 25 scene and
+asset files of both example packages gave no false report of a missing file.
+`contract_check.py` gives the same reports for both examples as before. No Kit run.
+
+Contract version stays 0.4.0: no requirement changed. The definition section of
+SKILL.md was updated; UI metadata is unchanged. `python tools/sync_composition_skill.py`
+refreshed the manifest in this repository. The personal installation was left as it is,
+because this change is not reviewed. After the merge, run
+`python tools/sync_composition_skill.py --install`.
+
+Open: the owner questions in the [decision record](../DISCUSSION.md#decision-record);
+materials, variants and connection points in the definition; a writer and a search that
+use the definition.
+
+## 2026-12-24 — Profile follows Contract 0.4.0, asset definition draft 0.1
+
+This work was done locally on a separate branch and waits for the review of the
+repository owner before it is merged.
+
+The [layered assembly profile](../profiles/goodstart-layered-assembly.yaml) is now
+revision 0.2.0 under Contract 0.4.0. The reason for the old version, the review of
+each rule and the list of differences are in the
+[decision record](../DISCUSSION.md#decision-record). Format 0.1 and its keys are
+unchanged; only values and one check were added. Copies of revision 0.1.0 in other
+repositories keep their version until their owners update them.
+
+The first draft of the [asset definition](../profiles/README.md#asset-definition) added
+a schema, trial examples, `tools/asset_definition.py` and its tests. The entry above
+replaces its details.
+
+Checks run with usd-core 26.08: `contract_check.py` gives byte-identical reports for
+both examples before and after (01: 1 reject and 13 advice, 02: pass with 2 advice).
+
 ## 2026-12-22 — First headless contract checker (tools/contract_check.py 0.1.0)
 
 Task from the TutorialBuilder 6.1 session: the deck names "your own rules: the
