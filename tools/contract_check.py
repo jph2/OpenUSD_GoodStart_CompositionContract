@@ -36,7 +36,7 @@ import traceback
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
 
-CHECKER_VERSION = '0.1.0'
+CHECKER_VERSION = '0.1.1'
 RULESET_CONTRACT = '0.4.0'
 REPORT_SCHEMA = 'cc-check-report/0.1'
 REPO = Path(__file__).resolve().parents[1]
@@ -106,7 +106,8 @@ def layer_file(layer):
 
 
 def sha256(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    inside = re.match(r'(.+\.usdz)\[', str(path))   # a file inside a package: the hash of the package
+    return hashlib.sha256(Path(inside[1] if inside else path).read_bytes()).hexdigest()
 
 
 def kind_of(prim):
@@ -152,6 +153,11 @@ def defining_spec(prim, prefer):
     return specs[0] if specs else None
 
 
+def unread(stage, kinds=('AssetPath', 'SublayerPath')):
+    """Whether files are absent from the composed stage, so that a value or prim can stand in one of them."""
+    return any(e.errorType.name.endswith(kinds) for e in stage.GetCompositionErrors())
+
+
 def role_of(path):
     stem = Path(path).name.split('.')[0]
     m = ROLE_SHAPED.match(stem)
@@ -183,6 +189,8 @@ class Context:
         self.unloaded = {}
         self.layer_edges = {}     # layer path -> {'sublayer_of': set, 'arc_from': set, 'arcs': set, 'sublayers': set}
         self.asset_paths = set()
+        self.problems = {}        # address -> why it cannot be read, '' when it opens
+        self.broken = {}          # layer path -> {(prim, arc, authored path, address, problem)}
         self.external = set()
         self.Usd = Usd
 
@@ -204,9 +212,13 @@ class Context:
             return self.stages[key][0]
         if len(self.stages) >= self.max_stages:
             raise RunError(f'stage limit {self.max_stages} reached at {rel(path)}; raise --max-stages')
-        stage = self.Usd.Stage.Open(key, self.Usd.Stage.LoadAll)
+        from pxr import Tf
+        try:
+            stage = self.Usd.Stage.Open(key, self.Usd.Stage.LoadAll)
+        except Tf.ErrorException:
+            stage = None
         if not stage:
-            raise RunError(f'cannot open stage {rel(path)}')
+            raise RunError(f'cannot open stage {rel(path)}: the file is not readable as USD')
         self.stages[key] = (stage, role)
         return stage
 
@@ -220,6 +232,31 @@ class Context:
         return self.layer_edges.setdefault(str(path), {
             'sublayer_of': set(), 'arc_from': set(), 'arcs': set(), 'sublayers': set()})
 
+    def problem(self, layer, authored):
+        """Why the file that a layer refers to cannot be read, or '' when it opens."""
+        from pxr import Ar, Sdf, Tf
+        address = layer.ComputeAbsolutePath(authored)
+        if address not in self.problems:
+            try:
+                opens = bool(Sdf.Layer.FindOrOpen(address))
+            except Tf.ErrorException:   # there, but damaged or another file type
+                opens = False
+            self.problems[address] = (
+                '' if opens else
+                'is on a server and cannot be checked here; run the checker where the server can be reached' if '://' in authored else
+                'cannot be opened as USD' if Ar.GetResolver().Resolve(Sdf.Layer.SplitIdentifier(address)[0]) else
+                'is missing; put the file there or correct the path')
+        return self.problems[address]
+
+    def target(self, layer, authored, arc, prim=''):
+        """The file that a layer refers to, or None when it cannot be read; CCK-01 reports that."""
+        from pxr import Sdf
+        address, problem = layer.ComputeAbsolutePath(authored), self.problem(layer, authored)
+        if problem:
+            self.broken.setdefault(str(layer_file(layer)), set()).add((prim, arc, authored, address, problem))
+            return None
+        return Path(Sdf.Layer.SplitIdentifier(address)[0]).resolve()
+
     def scan_layer_graph(self, stage):
         """Record sublayer and reference/payload edges of every used layer (Sdf only)."""
         from pxr import Sdf
@@ -231,21 +268,26 @@ class Context:
                 self.external.add(rel(here))
                 continue
             node = self.edge(here)
-            for sub in layer.subLayerPaths:
-                target = Path(layer.ComputeAbsolutePath(sub)).resolve()
-                node['sublayers'].add(str(target))
-                self.edge(target)['sublayer_of'].add(str(here))
+            for sub in filter(None, layer.subLayerPaths):
+                target = self.target(layer, sub, 'sublayer')
+                node['sublayers'].add(str(target or sub))
+                if target:
+                    self.edge(target)['sublayer_of'].add(str(here))
             paths = []
             layer.Traverse(Sdf.Path.absoluteRootPath, paths.append)
             for p in paths:
-                spec = layer.GetObjectAtPath(p)
+                # A variant can hold arcs of its own, beside those of the prims in it.
+                spec = layer.GetPrimAtPath(p) if p.IsPrimVariantSelectionPath() else layer.GetObjectAtPath(p)
                 if not isinstance(spec, Sdf.PrimSpec):
                     continue
-                for item in list_items(spec.referenceList) + list_items(spec.payloadList):
+                for arc, item in [*(('reference', i) for i in list_items(spec.referenceList)),
+                                  *(('payload', i) for i in list_items(spec.payloadList))]:
                     if not item.assetPath:
                         continue
-                    target = Path(layer.ComputeAbsolutePath(item.assetPath)).resolve()
-                    node['arcs'].add(str(target))
+                    target = self.target(layer, item.assetPath, arc, str(p))
+                    node['arcs'].add(str(target or item.assetPath))
+                    if not target:
+                        continue
                     self.edge(target)['arc_from'].add(str(here))
                     if in_package(target, self.package) and target.suffix.startswith('.usd'):
                         if role_of(target)[0] is None:   # role-shaped targets are internal content layers
@@ -263,8 +305,15 @@ def finding(r, severity, prim, layer, message, **kw):
 
 @rule('CCK-01', ('CC-04', 'section 9'), 'both', 'Entrypoint composes without composition errors')
 def check_composition_errors(r, ctx, stage, role):
-    out = []
+    out, named = [], set()
+    for layer in stage.GetUsedLayers(includeClipLayers=False):   # also what the saved variant selection leaves out
+        for prim, arc, authored, address, problem in ctx.broken.get(str(layer_file(layer)), ()):
+            named.add(f'@{address}@')
+            out.append(finding(r, 'reject', prim, rel(layer.realPath), f'{arc} "{authored}" {problem}',
+                               evidence={'file': rel(address) if Path(address).is_absolute() else authored}))
     for err in stage.GetCompositionErrors():
+        if err.errorType.name.endswith(('AssetPath', 'SublayerPath')) and any(address in str(err) for address in named):
+            continue
         out.append(finding(r, 'reject', '', rel(stage.GetRootLayer().realPath),
                            f'composition error: {str(err).strip()}'))
     return out
@@ -281,7 +330,7 @@ def check_default_prim(r, ctx, stage, role):
         return [finding(r, 'reject', '/' + root.defaultPrim, where,
                         f'defaultPrim "{root.defaultPrim}" names no composed prim')]
     roots = [p for p in stage.GetPseudoRoot().GetChildren() if p.IsDefined() and not p.IsAbstract()]
-    if len(roots) == 1:
+    if len(roots) == 1 and not unread(stage, 'SublayerPath'):
         name = roots[0].GetName()
         return [finding(r, 'fix', roots[0].GetPath(), where,
                         f'defaultPrim not set; the only root prim is /{name}',
@@ -372,7 +421,7 @@ def check_asset_kind(r, ctx, stage, role):
     kind = kind_of(prim)
     models = holds_models(stage, prim)
     want = 'assembly' if models else 'component'
-    if kind == want:
+    if kind == want or not models and unread(stage):   # models can stand in a file that CCK-01 names
         return []
     spec = defining_spec(prim, local_layers(stage))
     where = rel(spec.layer.realPath) if spec else rel(stage.GetRootLayer().realPath)
@@ -392,6 +441,7 @@ def check_contiguous(r, ctx, stage, role):
     out, seen = [], set()
     local = local_layers(stage)
     top = stage.GetDefaultPrim()
+    incomplete = unread(stage)
     for prim in iter_prims(stage):
         if kind_of(prim) not in ('component', 'assembly'):
             continue
@@ -415,6 +465,8 @@ def check_contiguous(r, ctx, stage, role):
                 out.append(finding(r, 'reject', at, where,
                                    f'model parent has kind "{kind}"; a component contains no further models '
                                    'and only group/assembly continue the hierarchy', evidence=evidence))
+            elif incomplete:
+                pass   # the kind can stand in a file that CCK-01 names
             elif parent.GetParent().IsPseudoRoot():
                 out.append(finding(r, 'reject', at, where,
                                    'root prim above a model has no kind; assembly or group is the owner\'s choice',
@@ -449,12 +501,15 @@ def check_kind_override(r, ctx, stage, role):
         local_kind = [s for s in prim.GetPrimStack() if id(s.layer) in local and s.HasInfo('kind')]
         if not local_kind:
             continue
-        targets = []
+        targets, unknown = [], False
         for s in prim.GetPrimStack():
             if id(s.layer) in local:
                 for ref in list_items(s.referenceList):
                     if ref.assetPath:
+                        unknown = unknown or bool(ctx.problem(s.layer, ref.assetPath))
                         targets.append((Path(s.layer.ComputeAbsolutePath(ref.assetPath)).resolve(), ref.primPath))
+        if unknown:
+            continue   # CCK-01 names the file; its kind is not known
         asset_kinds = set()
         for path, prim_path in targets:
             asset = ctx.Usd.Stage.Open(str(path), ctx.Usd.Stage.LoadNone)

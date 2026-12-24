@@ -1,5 +1,23 @@
 # Resume state
 
+## 2026-12-24 — Contract checker 0.1.1: unreadable files are findings
+
+`tools/contract_check.py` 0.1.0 crashed when a file in the package referred to a file
+that was missing or not USD. 0.1.1 reports each such file under CCK-01, with the file
+that refers to it, and checks the rest of the package. The
+[tooling requirements](TOOLING_REQUIREMENTS.md#contract-checker-011) describe the details.
+
+The rules, the Contract (0.4.0) and the report format `cc-check-report/0.1` are
+unchanged, so only the last digit of the version went up. The reports for both example
+packages differ from 0.1.0 only in the version and hash of the checker. The evidence of
+2026-12-22 keeps version 0.1.0. An asset that is referenced by a variant itself, and not
+by a prim in it, is now also found and checked.
+
+Checks run with usd-core 26.08: 243 tests pass, 19 of them in the new
+`tools/test_contract_check.py`; 17 of these fail with 0.1.0. No Kit run. SKILL.md names the
+new behaviour and the manifest in this repository was refreshed. The personal
+installation was left as it is.
+
 ## 2026-12-24 — Asset definition draft 0.2 after a review
 
 A review found definitions and USD files that passed although they were wrong. Draft

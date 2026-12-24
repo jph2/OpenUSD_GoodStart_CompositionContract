@@ -1,6 +1,6 @@
 # Deterministic tooling requirements
 
-**Draft 0.1. The capabilities below are planned, not implemented, except the first checker slice in [Contract checker 0.1.0](#contract-checker-010) and the [asset definition check](#asset-definition-check).**
+**Draft 0.1. The capabilities below are planned, not implemented, except the first checker slice in [Contract checker 0.1.1](#contract-checker-011) and the [asset definition check](#asset-definition-check).**
 
 The 0.1.1 example adds `tools/build_example.py`, a bounded author for a new fixture directory. It uses OpenUSD 26.08, refuses nonempty output, records files/hashes and reads back the five saved default entrypoints. This supplies preliminary fixture evidence for DT-01; it does not implement the general DT-01–09 core, enumerate inactive opinions, classify arbitrary scenes or certify the fixture. Example-specific JSON documents are draft inputs, not an accepted general schema.
 
@@ -20,9 +20,9 @@ We need repeatable scripts as the execution foundation. An LLM may explain findi
 
 These requirements elaborate CC-17 through CC-23. Future fixtures should include direct local opinions masking variants, parent/child placement, inactive branches, missing dependencies, referenced relative paths, animation ownership and conflicting destination fields. Tests are planned work requiring an implementation task; none are claimed here.
 
-## Contract checker 0.1.0
+## Contract checker 0.1.1
 
-`tools/contract_check.py` (2026-12-22) is the first slice of DT-03, DT-08 and DT-09: a read-only checker that turns precise contract rules into findings. Each finding names its rule, CC IDs, prim path and layer. It never writes USD. Ruleset pinned to contract 0.4.0; the report warns when the repository contract differs.
+`tools/contract_check.py` (0.1.0 on 2026-12-22, 0.1.1 on 2026-12-24) is the first slice of DT-03, DT-08 and DT-09: a read-only checker that turns precise contract rules into findings. Each finding names its rule, CC IDs, prim path and layer. It never writes USD. Ruleset pinned to contract 0.4.0; the report warns when the repository contract differs.
 
 **Decision: standalone usd-core module, not custom rules for `usd-validate`.** NVIDIA's `usd-validate` (PyPI 1.24.0, 2026-12-02, Apache-2.0 AND CC-BY-4.0) is the stated standalone successor of `omniverse-asset-validator`; it needs only OpenUSD, and custom rules subclass `BaseRule`, register with `@register_rule` and report through `_AddFailedCheck(message, at, requirement, suggestion)`. Facts read from its PyPI and authoring/migration pages on 2026-12-22; the package was not installed or run here. Reasons for the standalone core:
 
@@ -39,7 +39,7 @@ The rule functions keep `usd-validate`'s reporting shape (message, prim, require
 
 | Rule | CC | Checks | Safe fix |
 |---|---|---|---|
-| CCK-01 | CC-04, section 9 | Entrypoint composes without composition errors | none |
+| CCK-01 | CC-04, section 9 | Entrypoint composes without composition errors. A sublayer, reference or payload whose file is missing, is not USD or lies on a server that is not reached here is a reject at the file that refers to it, also in variants that are not selected | none |
 | CCK-10 | CC-04 | `defaultPrim` set and valid | set it when exactly one root prim exists |
 | CCK-11 | CC-31, CC-26 | Scene root named after the scene, not `/World`. Profile convention: CC-31 and the CC-01 template exception allow `/World`. Policy `off`/`advise` (default)/`require` via `--scene-root-policy` or profile `contract_check.scene_root_policy` | none: a rename is a namespace edit (CC-27) |
 | CCK-12 | CC-04 | `metersPerUnit` authored and equal to the profile | author it when unauthored and the fallback equals the profile |
@@ -53,6 +53,8 @@ The rule functions keep `usd-validate`'s reporting shape (message, prim, require
 | CCK-40 | CC-27 | `assetInfo` `sourceId` on each asset root; authority, kind and scope in `assetInfo` or the profile; scope equals profile `ontology.source_id_scope` | none: IDs are never invented |
 | CCK-50 | CC-20 | Role-shaped layer names use the CC-20 catalogue, the CC-01 file table (`OpinLYR`, `ConfigLyr`) or the CC-22 DATA sublayers; profile `contract_check.extra_roles` may declare more. A sublayer without a role name is advice (CC-25 resource; accept via `contract_check.resource_layers`) | none: a rename touches arcs and lock metadata |
 | CCK-51 | CC-26 | `SceneROOT_<Purpose>` scene entrypoints; no `Asset`/`ROOT` in a leaf name; `AssetROOT_` only on a layer with arcs (advice) | none |
+
+**Files that cannot be read (0.1.1).** 0.1.0 stopped with exit 2 at the first such file inside the package. Now each one is a CCK-01 finding and the rest of the package is checked. An address with `://` that does not open is never a pass: run the checker where the server can be reached. Repair these findings first, because metadata, labels or a source ID can stand in the missing file. As long as such a file is missing, CCK-10 proposes no `defaultPrim` and CCK-21/22/23 do not judge a kind that can stand in it. A file inside a `.usdz` is listed with the hash of its package. An unreadable scene entrypoint still ends the run with exit 2, now with a plain message. Missing textures are not checked. `tools/test_contract_check.py` holds the tests.
 
 **First results (2026-12-22, usd-core 26.08).** Evidence in `harness/evidence/contract_check_2026-12-22/` (JSON, CSV, console text).
 
