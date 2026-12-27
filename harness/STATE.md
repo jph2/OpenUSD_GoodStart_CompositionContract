@@ -1,5 +1,15 @@
 # Resume state
 
+## 2026-12-27 - Pipeline repository rename
+
+The optional CC-29 producer now lives in the sibling
+`OpenUSD_GoodStart_Pipeline_nodes_Priv` checkout. The producer links,
+handover and contract reference use the new name. This editorial rename preserves
+the upstream contract and skill at version 0.4.0.
+The skill sync tool updated the generated reference and source manifest
+in the repository and personal installation. Its install check found zero
+stale files in either copy. USD runtime tests were outside this path change.
+
 ## 2026-12-22 — First headless contract checker (tools/contract_check.py 0.1.0)
 
 Task from the TutorialBuilder 6.1 session: the deck names "your own rules: the

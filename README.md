@@ -34,7 +34,7 @@ We define broad applicability through **common ownership and interface rules acr
 
 ### Pipeline-to-composition toolset
 
-Source pipelines produce traceable USD startpoints; the Composition Contract governs their composition and ownership; Omniverse or another declared consumer authors separate target-specific layers above or alongside those inputs according to its profile. [CC-29](CompositionContract.md#24-pipeline-generated-startpoints-and-target-authoring) defines the handoff. The optional `OpenUSD_GoodStart_Pipeline_nodes` project is a pipeline implementation candidate, not a required runtime or source of contract rules.
+Source pipelines produce traceable USD startpoints; the Composition Contract governs their composition and ownership; Omniverse or another declared consumer authors separate target-specific layers above or alongside those inputs according to its profile. [CC-29](CompositionContract.md#24-pipeline-generated-startpoints-and-target-authoring) defines the handoff. The optional `OpenUSD_GoodStart_Pipeline_nodes_Priv` project is a pipeline implementation candidate, not a required runtime or source of contract rules.
 
 We also track [OpenUSD proposals](https://github.com/PixarAnimationStudios/OpenUSD-proposals/tree/main/proposals), especially validation, profiles/capabilities, namespace editing, LOD and spline animation. Their practical implications and adoption gates are in the [roadmap](ROADMAP.md#upstream-integration-priorities).
 
@@ -262,7 +262,7 @@ These examples adapt the Kitchen Set's packaging ideas using our own sources. CC
 
 The default working state selects the editable Opinion layer and locks persistent work/source layers. Use [Open_In_Kit.ps1](examples/01_LayeredScene/Open_In_Kit.ps1) for edit-target selection and layer protection. The updated startup behavior awaits Kit acceptance.
 
-OpenUSD-GoodStart remains a knowledge reference and potential consumer. TutorialBuilder remains a teaching consumer. `OpenUSD_GoodStart_Pipeline_nodes` is an optional producer candidate for importing/generating USD startpoints; [CC-29](CompositionContract.md#24-pipeline-generated-startpoints-and-target-authoring) defines the interoperability boundary without requiring that private runtime. This project must remain understandable and inspectable without it.
+OpenUSD-GoodStart remains a knowledge reference and potential consumer. TutorialBuilder remains a teaching consumer. `OpenUSD_GoodStart_Pipeline_nodes_Priv` is an optional producer candidate for importing/generating USD startpoints; [CC-29](CompositionContract.md#24-pipeline-generated-startpoints-and-target-authoring) defines the interoperability boundary without requiring that private runtime. This project must remain understandable and inspectable without it.
 
 ## AI assistance disclosure
 
