@@ -1,0 +1,41 @@
+#usda 1.0
+(
+    defaultPrim = "World"
+    doc = """Scene physics: the bolt connections between the stop blocks and the floor.
+breakForce is in stage units, kg*cm/s2: 500 N = 50000.
+localPos0 repeats the block placement of TransLyr in the frame of /World/Floor; change both together.
+collisionEnabled keeps the contact with the floor, so the floor and not only the bolt can carry the weight of the block."""
+    kilogramsPerUnit = 1
+    metersPerUnit = 0.01
+    upAxis = "Z"
+)
+
+over "World"
+{
+    def Scope "FloorBolts"
+    {
+        def PhysicsFixedJoint "StopBlock_01_Floor"
+        {
+            rel physics:body0 = </World/Floor>
+            rel physics:body1 = </World/StopBlock_01>
+            float physics:breakForce = 50000
+            bool physics:collisionEnabled = 1
+            point3f physics:localPos0 = (-100, 0, 5)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+        }
+
+        def PhysicsFixedJoint "StopBlock_02_Floor"
+        {
+            rel physics:body0 = </World/Floor>
+            rel physics:body1 = </World/StopBlock_02>
+            float physics:breakForce = 50000
+            bool physics:collisionEnabled = 1
+            point3f physics:localPos0 = (100, 0, 5)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+        }
+    }
+}

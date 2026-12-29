@@ -6,7 +6,7 @@ For the one-minute employee handout, start with the [ROOTS quick-start manifest]
 
 **Primary platform: NVIDIA Omniverse.** This proposal targets Omniverse and Kit, including their RTX, viewport, environment and authoring features. It distinguishes OpenUSD mechanics, project conventions and Kit behavior; other targets need separate assessment. This is an independent proposal, not an NVIDIA or AOUSD standard.
 
-**Version 0.4.0 — independent work-in-progress proposal and local example · 2026-12-22**
+**Version 0.4.1 — independent work-in-progress proposal and local example · 2026-12-28**
 
 This project grew out of my journey into OpenUSD. I have spent a lot of time thinking about asset structures, how they compose, and what makes them useful. That led me to a more precise starting point: **a structure needs a purpose, requirements and an evaluation standard before we can judge how well it works.**
 
@@ -50,7 +50,11 @@ The [layered assembly profile](profiles/goodstart-layered-assembly.yaml)
 shows how three placements can share an asset while keeping generated
 transforms, selections and manual edits under separate owners.
 [Reading guide](profiles/README.md) explains the choices and unresolved
-project inputs. This is a draft data example under Contract 0.3.1.
+project inputs. This is a draft data example under Contract 0.4.0.
+
+An [asset definition](profiles/README.md#asset-definition) does the same for one
+asset: one small file with source, kind, class, interface, goal and the owner of
+each capability. The schema and three invented examples are drafts.
 
 ### The composition ontology
 
@@ -136,7 +140,7 @@ When the purpose or requirements change, revise the contract explicitly and eval
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 280, "nodeSpacing": 20, "rankSpacing": 24}}}%%
 flowchart LR
-    accTitle: OpenUSD GoodStart Composition Contract 0.4.0 - The paradigm
+    accTitle: OpenUSD GoodStart Composition Contract 0.4.1 - The paradigm
     accDescr: Root on the left, vertical scene layers in the middle with GeoLyr at the bottom, and reusable assemblies, assets and materials on the right.
     R["SceneROOT_Example.usda<br/>Combines the scene layers"]
 
@@ -189,6 +193,8 @@ See the [detailed ownership diagram](CompositionContract.md#composition-memory-c
 
 - **Opinion and choices:** use `OpinLYR_Scene<SceneName>.usda` per scene, or `OpinLYR_<Purpose>.usda` when a documented purpose is intentionally shared. Save selections in Opinion; add a ConfigLyr only when independent reuse, ownership, versioning or switching warrants it. VariLyr holds variant definitions and scenario contents.
 - **Folders and resources:** group independent assets as the team needs; add folders or shared material/texture libraries when reuse or ownership benefits. Keep editable sources.
+- **Materials:** author OpenPBR in MaterialX as the default surface and always keep a UsdPreviewSurface fallback on the same material, driven by the same interface inputs so both routes follow one edit. The fallback approximates; record what it cannot show. Imported and supplied template materials stay as delivered. The examples do not yet follow this rule. [CC-10a](CompositionContract.md#7-material-contract)
+- **Sensors and physics values:** one part carries three independent sets of values. The look and the sensor class (lidar, radar, acoustic) sit on the same material; contact values sit on a separate physics material with a solver-neutral base and one switchable contribution per solver, at most one active. A sensor is a prim in SensorLyr; its render product belongs to RenderLyr. These rules apply only when the profile includes sensors or physics. [CC-10b/10c](CompositionContract.md#7-material-contract) · [CC-20a](CompositionContract.md#17-layer-role-catalogue)
 - **Preview and delivery:** direct-open assets that claim preview readiness include basic lighting outside the default prim, inline by default. Use a shared environment when reuse justifies it. Do not modify imported originals just to add previews; use an owned adapter or record the limitation. USDZ is a single-file delivery only after dependencies and target compatibility are confirmed; the extension alone proves neither.
 
 ## Requirements and evaluation
@@ -213,7 +219,7 @@ Each evaluation case needs named inputs, the applicable contract/profile revisio
 
 ## Working with agents
 
-Use **`$openusd-composition-contract`** to apply this proposal when designing, reviewing or changing USD assets, assemblies and digital twins. The maintained [skill](skills/openusd-composition-contract/SKILL.md) includes operational guidance and a generated reference for contract **0.4.0** with the paper's source hash. General enforcement and runtime acceptance remain planned.
+Use **`$openusd-composition-contract`** to apply this proposal when designing, reviewing or changing USD assets, assemblies and digital twins. The maintained [skill](skills/openusd-composition-contract/SKILL.md) holds the goal, lessons learned, tool limits and stop conditions, with a generated reference for contract **0.4.1** with the paper's source hash. General enforcement and runtime acceptance remain planned.
 
 After reviewing the skill for affected rule/workflow changes, refresh it from the repository root with `python tools/sync_composition_skill.py --install`. Use `python tools/sync_composition_skill.py --check --install` to compare the generated files and personal installation without writing. The default personal location follows this host's `$CODEX_HOME/skills` (or `~/.codex/skills`); `--skills-root` supports another configured location. [AGENTS.md](AGENTS.md#keep-the-contract-skill-synchronized) requires this maintenance whenever the repository changes, with the main paper remaining the rule owner.
 
@@ -252,7 +258,7 @@ The contract was moved from TutorialBuilder. Its VariantSetups paper and A–H s
 
 Start with [SceneROOT_Example.usda](examples/01_LayeredScene/SceneROOT_Example.usda), Jan's supplied Omniverse starting scene with the example assets composed under `/World`. The package contains demo and starter layers, Cube/Cone packages, a nested DisplayPair assembly, shared asset materials, scene contributions, data, explicit review exceptions and draft JSON contracts. The supplied environment, viewport cameras and render state remain the startup baseline. Its two textures are bundled; OmniPBR and RTX features require a compatible Omniverse application. `SceneROOT_Manual.usda` is an independent root with the same direct work-layer stack.
 
-[tools/build_example.py](tools/build_example.py) reproduces this setup from the retained [Omniverse template](templates/Omniverse/README.md) through OpenUSD 26.08 APIs. Default-entrypoint read-back is recorded; full acceptance and Omniverse review are pending. No general inspector, repair engine, ownership-routing extension or pipeline integration is implemented. [tools/contract_check.py](tools/contract_check.py) is a first read-only contract checker: it turns precise CC-04/20/26/27/31/32 rules into findings with CC ID, prim and layer, proposes safe fixes as dry-run edits and never writes USD ([rules and first results](harness/TOOLING_REQUIREMENTS.md#contract-checker-010)).
+[tools/build_example.py](tools/build_example.py) reproduces this setup from the retained [Omniverse template](templates/Omniverse/README.md) through OpenUSD 26.08 APIs. Default-entrypoint read-back is recorded; full acceptance and Omniverse review are pending. No general inspector, repair engine, ownership-routing extension or pipeline integration is implemented. [tools/contract_check.py](tools/contract_check.py) is a first read-only contract checker: it turns precise CC-04/10/20/26/27/31/32 rules into findings with CC ID, prim and layer, proposes safe fixes as dry-run edits and never writes USD ([rules and first results](harness/TOOLING_REQUIREMENTS.md#contract-checker-020)). [tools/asset_definition.py](tools/asset_definition.py) checks [asset definitions](profiles/README.md#asset-definition) and compares one with its published USD file, also read-only.
 
 ### Payload interfaces and extensive instancing
 

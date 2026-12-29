@@ -1,0 +1,130 @@
+#usda 1.0
+(
+    defaultPrim = "StopBlock"
+    doc = """Steel stop block, 40 x 20 x 15 cm (x, y, z). Origin: bottom centre.
+Public interface: /StopBlock (Xform, component, rigid body); variant sets Finish (BareSteel, YellowPaint; default BareSteel) and PhysicsSolver (PhysX, Neutral; default PhysX).
+Intended for: picture, lidar, radar and PhysX rigid-body simulation in the DOCK profile; no runtime acceptance recorded yet.
+Not fit for: Newton (planned, not evaluated), deformation or fracture, direct-open preview (no lights included).
+Source ID: pending, the part number comes from PLM (CC-27)."""
+    kilogramsPerUnit = 1
+    metersPerUnit = 0.01
+    upAxis = "Z"
+)
+
+def Xform "StopBlock" (
+    apiSchemas = ["SemanticsLabelsAPI:class", "PhysicsRigidBodyAPI"]
+    kind = "component"
+    prepend variantSets = ["Finish", "PhysicsSolver"]
+    variants = {
+        string Finish = "BareSteel"
+        string PhysicsSolver = "PhysX"
+    }
+)
+{
+    token[] semantics:labels:class = ["stop_block"]
+
+    def Cube "Body" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+    )
+    {
+        float3[] extent = [(-1, -1, -1), (1, 1, 1)]
+        double size = 2
+        rel material:binding = </StopBlock/Looks/BlockSurface>
+        rel material:binding:physics = </StopBlock/Physics/SteelContact>
+        double3 xformOp:scale = (20, 10, 7.5)
+        double3 xformOp:translate = (0, 0, 7.5)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+
+    def Scope "Looks"
+    {
+        def Material "BlockSurface" (
+            doc = "Look values and sensor coating come from the Finish variant; the sensor base is steel in both finishes. Preview mapping: openpbr-preview, revision 1."
+        )
+        {
+            uniform token omni:simready:nonvisual:base = "steel"
+            uniform token omni:simready:nonvisual:coating
+            color3f inputs:base_color
+            float inputs:base_metalness
+            float inputs:specular_roughness
+            token outputs:mtlx:surface.connect = </StopBlock/Looks/BlockSurface/OpenPBR.outputs:out>
+            token outputs:surface.connect = </StopBlock/Looks/BlockSurface/Surface.outputs:surface>
+
+            def Shader "OpenPBR"
+            {
+                uniform token info:id = "ND_open_pbr_surface_surfaceshader"
+                color3f inputs:base_color.connect = </StopBlock/Looks/BlockSurface.inputs:base_color>
+                float inputs:base_metalness.connect = </StopBlock/Looks/BlockSurface.inputs:base_metalness>
+                float inputs:specular_roughness.connect = </StopBlock/Looks/BlockSurface.inputs:specular_roughness>
+                token outputs:out
+            }
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </StopBlock/Looks/BlockSurface.inputs:base_color>
+                float inputs:metallic.connect = </StopBlock/Looks/BlockSurface.inputs:base_metalness>
+                float inputs:roughness.connect = </StopBlock/Looks/BlockSurface.inputs:specular_roughness>
+                token outputs:surface
+            }
+        }
+    }
+
+    def Scope "Physics"
+    {
+        def Material "SteelContact" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:density = 0.00785 (
+                doc = "kg per cubic centimetre (stage unit 0.01 m) = 7850 kg/m3. Recompute if metersPerUnit changes."
+            )
+            float physics:dynamicFriction = 0.5
+            float physics:restitution = 0.1
+            float physics:staticFriction = 0.6
+        }
+    }
+
+    variantSet "Finish" = {
+        "BareSteel" {
+            over "Looks"
+            {
+                over "BlockSurface"
+                {
+                    uniform token omni:simready:nonvisual:coating = "none"
+                    color3f inputs:base_color = (0.56, 0.57, 0.58)
+                    float inputs:base_metalness = 1
+                    float inputs:specular_roughness = 0.4
+                }
+            }
+        }
+        "YellowPaint" {
+            over "Looks"
+            {
+                over "BlockSurface"
+                {
+                    uniform token omni:simready:nonvisual:coating = "paint"
+                    color3f inputs:base_color = (0.85, 0.6, 0.02)
+                    float inputs:base_metalness = 0
+                    float inputs:specular_roughness = 0.5
+                }
+            }
+        }
+    }
+
+    variantSet "PhysicsSolver" = {
+        "Neutral" {
+        }
+        "PhysX" {
+            over "Physics"
+            {
+                over "SteelContact" (
+                    prepend apiSchemas = ["PhysxMaterialAPI"]
+                )
+                {
+                    uniform token physxMaterial:frictionCombineMode = "min"
+                }
+            }
+        }
+    }
+}

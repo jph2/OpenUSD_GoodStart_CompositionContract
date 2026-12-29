@@ -15,7 +15,9 @@ The USD-aware author records a default-entrypoint read-back; full variant, reloc
 ## 3. Deterministic read-only core
 
 The [first YAML example](profiles/README.md) records one static assembly
-profile under Contract 0.3.1. Next compare a second ownership model and
+profile under Contract 0.4.0. An [asset definition](profiles/README.md#asset-definition)
+with a schema, three invented examples and a read-only checker describes single
+assets. Next compare a second ownership model and
 agree required fields, unresolved-value behavior and compatibility before
 implementing a reader. Profile loading and evaluation remain planned.
 
@@ -175,7 +177,7 @@ Use the comparison-paper labels verbatim in menus, reports and registry entries;
 
 ### CW-04a — Clean leaf assets and shared resources
 
-**Status: planned; not implemented as a reusable cleanup tool.** The composition skill already defines the workflow under “Clean up asset structures and resource ownership”; this roadmap item tracks building the reusable execution support (CC-00–00d, CC-18/19; DT-01–09).
+**Status: planned; not implemented as a reusable cleanup tool.** CC-00c and CC-19 define the cleanup and repair requirements, and the composition skill lists the known mistakes. This roadmap item tracks building the reusable execution support (CC-00–00d, CC-18/19; DT-01–09).
 
 **User outcome:** ask an agent to “clean up this asset folder using our conventions,” or use a future workbench action. Users should not need to type terminal commands. Agent, script and eventual UI entrypoints use the same bounded implementation.
 

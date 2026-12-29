@@ -1,0 +1,43 @@
+#usda 1.0
+(
+    defaultPrim = "World"
+    kilogramsPerUnit = 1
+    metersPerUnit = 0.01
+    upAxis = "Z"
+)
+
+over "World"
+{
+    def Scope "Physics"
+    {
+        def PhysicsFixedJoint "StopBlock01_FloorBolt"
+        {
+            rel physics:body0 = </World/Floor>
+            rel physics:body1 = </World/StopBlock01>
+            # 500 N = 50000 kg*cm/s2
+            float physics:breakForce = 50000
+            # The floor keeps carrying the block; the joint default would switch this contact off.
+            bool physics:collisionEnabled = 1
+            # Bottom centre of the block, in the Floor frame. Follows the placement in TransLyr.
+            point3f physics:localPos0 = (-100, 0, 5)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+        }
+
+        def PhysicsFixedJoint "StopBlock02_FloorBolt"
+        {
+            rel physics:body0 = </World/Floor>
+            rel physics:body1 = </World/StopBlock02>
+            # 500 N = 50000 kg*cm/s2
+            float physics:breakForce = 50000
+            # The floor keeps carrying the block; the joint default would switch this contact off.
+            bool physics:collisionEnabled = 1
+            # Bottom centre of the block, in the Floor frame. Follows the placement in TransLyr.
+            point3f physics:localPos0 = (100, 0, 5)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+        }
+    }
+}

@@ -1,0 +1,29 @@
+{
+  "format": "asset-definition/0.2",
+  "status": "trial",
+  "asset": "StorageBox",
+  "source": {
+    "id": "example-storage-box",
+    "authority": "project-local",
+    "id_kind": "type",
+    "scope": "contract-examples"
+  },
+  "kind": "component",
+  "class": ["storage_box"],
+  "interface": {
+    "meters_per_unit": 1,
+    "up_axis": "Z",
+    "size": [0.6, 0.4, 0.32],
+    "origin": "bottom centre",
+    "parts": {"Body": "Box body", "Lid": "Box lid"}
+  },
+  "goal": {
+    "fit_for": [{"profile": "goodstart.layered-assembly", "version": "0.2.0"}],
+    "not_fit_for": ["simulation", "robot grasping"]
+  },
+  "capabilities": {
+    "GeoLyr": "geometry-team",
+    "MatLyr": "material-team",
+    "PropertiesLyr": "data-team"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "openpbr-preview",
+  "revision": "1",
+  "contract": "CompositionContract.md 0.4.1, CC-10a.4",
+  "default_node": "ND_open_pbr_surface_surfaceshader",
+  "fallback_node": "UsdPreviewSurface",
+  "inputs": {
+    "base_color": "diffuseColor",
+    "base_metalness": "metallic",
+    "specular_roughness": "roughness",
+    "specular_ior": "ior",
+    "coat_weight": "clearcoat",
+    "coat_roughness": "clearcoatRoughness",
+    "emission_color": "emissiveColor",
+    "geometry_opacity": "opacity"
+  },
+  "notes": [
+    "Values are copied unconverted. A value that needs a conversion is a declared exception with its conversion recorded.",
+    "The normal map is part of the CC-10a baseline but not of this table, because the two nodes read it through different upstream nodes.",
+    "OpenPBR scales emission_color by emission_luminance; UsdPreviewSurface has no counterpart, so an emissive material needs a recorded conversion."
+  ]
+}

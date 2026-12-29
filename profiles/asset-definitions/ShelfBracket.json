@@ -1,0 +1,28 @@
+{
+  "format": "asset-definition/0.2",
+  "status": "trial",
+  "asset": "ShelfBracket",
+  "source": {
+    "id": "example-shelf-bracket",
+    "authority": "project-local",
+    "id_kind": "type",
+    "scope": "contract-examples"
+  },
+  "kind": "component",
+  "class": ["shelf_bracket"],
+  "interface": {
+    "meters_per_unit": 0.001,
+    "up_axis": "Z",
+    "size": [0.2, 0.03, 0.25],
+    "origin": [0, 0.015, 0.25],
+    "parts": {"Bracket": "Bracket 200x250"}
+  },
+  "goal": {
+    "fit_for": [{"profile": "goodstart.layered-assembly", "version": "0.2.0"}],
+    "not_fit_for": ["simulation", "load calculation"]
+  },
+  "capabilities": {
+    "GeoLyr": "geometry-team",
+    "MatLyr": "material-team"
+  }
+}

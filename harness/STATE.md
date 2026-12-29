@@ -1,5 +1,126 @@
 # Resume state
 
+## 2026-12-29 — Checker 0.2.0, OpenPBR in the examples, CC-10c tightened (0.4.1)
+
+The [contract checker](TOOLING_REQUIREMENTS.md) now covers CC-10a (CCK-60), CC-10b
+(CCK-61), CC-10c (CCK-62) and CC-20a (CCK-63). The sensor and physics checks run only when
+the package profile asks for them. Its 32 tests passed at that point.
+
+`tools/adopt_openpbr_materials.py` added the OpenPBR route to the 16 own materials of both
+examples, with the values from `profiles/openpbr-preview-mapping.json`. The fallback values
+did not change. Reports are in [contract_check_2026-12-29](evidence/contract_check_2026-12-29/).
+Example 02 passes with 2 advice. Example 01 fails with 1 reject, the open naming question
+about `ContentsLyr`, and 13 advice; it was the same before this work.
+
+Limits: nobody has viewed the new materials in Kit. `build_example.py` and
+`build_essentials.py` still write only the fallback, so a rebuild loses the OpenPBR route.
+The starter ZIP dates from 2026-10-11 and was not rebuilt. `tools/test_asset_definition.py`
+gave 177 failed and 47 passed because the `jsonschema` package is not installed here. The
+personal skill installation is still the older one. Nothing was committed.
+
+The skill was tested on two harder tasks, two runs each with and without it. All eight
+runs got full marks, and the skill runs used about 6 % more tokens
+([results and limits](evidence/skill_comparison_2026-12-29/RESULTS.md)). With the first
+comparison, no run so far shows a benefit of the skill over the Contract alone. The skill
+got one correction: the checker passes a scene where a local opinion masks a variant. A
+masking check would close that gap; it is not started.
+
+Later Jan asked to tighten CC-10c item 3, after comparing it with slide S30 of the 7.0
+Materials deck. It did not say how a solver contribution is stored or whether two may be
+active; the four dock runs stored it in three ways. It now asks for one variant set per
+solver, `Disabled` by default, with one payload and at most one active, as in
+[NVIDIA's guide](https://nvidia.github.io/simready-foundation/latest/guides/multiphysics_solvers.html).
+This is a requirement change inside the uncommitted 0.4.1. Contract, README, SKILL.md, the
+decision record, SOURCES and TOOLING_REQUIREMENTS were updated. No example has physics, so
+none needed a change. The slide was not edited.
+
+CCK-62 then got the matching checks, still in checker 0.2.0: the solver variant sets, their
+default, one active solver, and each selection tried in the session layer. The payload of a
+solver set is no longer judged as an asset; without this, NVIDIA's own layout would fail for
+a missing source ID. 41 checker tests passed. Both examples give the same findings as
+before. The four dock runs were made before the rule and all fail it now, as expected. No
+SimReady sample asset was checked, and its validator was not run.
+
+## 2026-12-29 — Skills review continued in the Project Incubator
+
+Jan agreed to continue with the Project Incubator skills. All 13 were rewritten in
+`Project_Incubator_SubHarness` (sibling repository, uncommitted there), with matching text
+in its `PROFILES.md` and skills index. Its 36 tests and its checker passed. No agent run
+with the new skills yet. The project copies in MEMEX_OpenUSD, Camera_Custom_UI_Canvas_MVP
+and ProceduralAssetGeneration_DCC_OpenUSD are unchanged. Compared read-only with the
+incubator history: Camera and Procedural have no harness changes of their own (six files at
+108d0f3, the rest current at 709ce7a) and can be replaced. MEMEX has its own `document`
+skill, one addition in `discovery`, a skills index row and own tools and tests; these need a
+merge, not a copy. This Contract and its skill were not changed. Jan then limited the work
+to this repository: the skills of other repositories are not part of this review. The
+incubator changes stay uncommitted there until Jan decides whether to keep them.
+
+## 2026-12-28 — Composition skill rewritten (0.4.1, no rule change)
+
+Jan asked for skills that give the goal, quality, missing expertise and stop conditions
+instead of a procedure, and to rewrite this one first. SKILL.md went from about 5,100 to
+about 1,500 words. The restated CC rules, the six-step cleanup procedure, the resource
+role table and the CW-02/CW-06 notes were removed. The rules remain in the Contract, the
+CW notes in the ROADMAP. The resource role table has no other home; its main point (equal
+bytes do not make one resource) is now a lesson. The lessons come from the old skill and
+from the entries below.
+
+AGENTS.md now says what belongs in the skill. README, the ROADMAP CW-04a status and the
+decision record were adapted. The old text is kept in
+[skill_before_rewrite_2026-12-28](evidence/skill_before_rewrite_2026-12-28/SKILL_before.md)
+for comparison. The version stays 0.4.1. The reference and manifest were refreshed in this
+repository and `--check` reported 0 stale files. The personal installation still has the
+older skill; run `python tools/sync_composition_skill.py --install` after the merge.
+
+Compared on Jan's request, one agent per task and setup: old skill 30/30, new skill 29/30,
+no skill 29/30 ([results and limits](evidence/skill_before_rewrite_2026-12-28/comparison/RESULTS.md)).
+The new skill lost its point on the type of a sensor field. The skill now names the types
+and links NVIDIA's example, and a repeat of that task passed 12/12. The runs do not show a
+clear benefit of either skill over the Contract alone; the tasks were small. No Kit run.
+Nothing was committed.
+
+## 2026-12-28 — Material default and preview fallback (CC-10a, 0.4.1)
+
+Jan asked for a material rule: OpenPBR with MaterialX is the default, a UsdPreviewSurface
+fallback is always authored and matches the OpenPBR material as closely as it can, and
+MDL also uses OpenPBR. This is the new CC-10a in section 7 of the Contract, now 0.4.1.
+The rule covers the default route (`outputs:mtlx:surface`), the fallback on the same
+Material (`outputs:surface`), shared interface inputs, a recorded value mapping, the MDL
+terminal, one binding, the boundaries for imported and template materials, and the
+evidence needed. The [sources](SOURCES.md) name the TutorialBuilder research and scripts
+that were read; their upstream claims were not re-checked.
+
+Changed: Contract (status, revision scope, two diagram titles, CC-10a), README (version
+labels, one bullet under the authoring conventions), the PROJECT_STRUCTURE version label,
+the decision record, SOURCES and SKILL.md (version, description, section map, one
+invariant). UI metadata is unchanged. `python tools/sync_composition_skill.py` refreshed
+the reference and manifest in this repository; `--check` then reported 0 stale files at
+0.4.1. The personal installation was left as it is, as for the other work on this branch.
+After the merge, run `python tools/sync_composition_skill.py --install`.
+
+Not changed: the examples, generators, profiles, the asset definition and
+`contract_check.py`. The examples do not conform to CC-10a: their materials use
+UsdPreviewSurface, OmniPBR or both, and none has an OpenPBR node. The profile, the schema
+and the checker still name Contract 0.4.0 and were not reviewed against 0.4.1. No test,
+USD read-back or Kit run was made; `git diff --check` passed. Nothing was committed.
+
+Later the same day Jan supplied a sensors and physics handoff from TutorialBuilder and
+asked for rules drafted from it. Still in 0.4.1, which is not committed: CC-10b (sensor
+class on the look material), CC-10c (physics material: neutral base, one contribution
+per solver, fitness through CC-04) and CC-20a (sensor prims in SensorLyr, render
+products in RenderLyr). Each applies only when the profile includes sensors or physics.
+The capability table at CC-20, item 7 of CC-10a, the revision scope, README, SKILL.md
+(description, section map, two invariants), the decision record and SOURCES were
+updated, and the reference was regenerated with 0 stale files. The handoff is the only
+evidence; its upstream pages were not re-checked. No example has a sensor class, a
+physics material or a sensor prim. No checker rule exists for these rules.
+
+Open: Jan confirms the reading of "OpenPBR within the MDL" (an explicit MDL terminal uses
+the OpenPBR model; OmniPBR needs a stated reason). The OpenPBR material in MDL was not
+checked in an installed Kit. Next steps, each on request: migrate the example materials,
+add a checker rule for the two terminals, add materials to the asset definition, and
+compare both routes in RTX and in a preview-only viewer.
+
 ## 2026-12-27 - Pipeline repository rename
 
 The optional CC-29 producer now lives in the sibling
@@ -9,6 +130,82 @@ the upstream contract and skill at version 0.4.0.
 The skill sync tool updated the generated reference and source manifest
 in the repository and personal installation. Its install check found zero
 stale files in either copy. USD runtime tests were outside this path change.
+
+## 2026-12-24 — Contract checker 0.1.1: unreadable files are findings
+
+`tools/contract_check.py` 0.1.0 crashed when a file in the package referred to a file
+that was missing or not USD. 0.1.1 reports each such file under CCK-01, with the file
+that refers to it, and checks the rest of the package. The
+[tooling requirements](TOOLING_REQUIREMENTS.md#contract-checker-020) describe the details.
+
+The rules, the Contract (0.4.0) and the report format `cc-check-report/0.1` are
+unchanged, so only the last digit of the version went up. The reports for both example
+packages differ from 0.1.0 only in the version and hash of the checker. The evidence of
+2026-12-22 keeps version 0.1.0. An asset that is referenced by a variant itself, and not
+by a prim in it, is now also found and checked.
+
+Checks run with usd-core 26.08: 243 tests pass, 19 of them in the new
+`tools/test_contract_check.py`; 17 of these fail with 0.1.0. No Kit run. SKILL.md names the
+new behaviour and the manifest in this repository was refreshed. The personal
+installation was left as it is.
+
+## 2026-12-24 — Asset definition draft 0.2 after a review
+
+A review found definitions and USD files that passed although they were wrong. Draft
+0.2 repairs this. The [guide](../profiles/README.md#asset-definition) explains the
+fields, the tolerance and the gaps that are known today. The
+[tooling requirements](TOOLING_REQUIREMENTS.md#asset-definition-check) list the checks.
+
+New: optional `size` and `origin` in metres, compared with the bounding box; the file
+name; missing files first and by name; written units and up-axis; stricter numbers,
+names and goals; different advice for a missing and a different value; exit code 2 for
+every run that failed. `x-rules` and `x-drives` are gone, because no code read them.
+A definition with format 0.1 is refused with the next step.
+
+A second review accepted the draft after small repairs. Files on a server give advice
+and no longer count as missing. The source accepts `-`, `NA` and IDs such as
+`/plant/4711`. A similar profile name gives a question instead of a refusal. A missing
+preview environment is advice. Size is measured at the default time without proxies, and
+a point that is not a number is a finding. A key that is written twice now gives exit
+code 2. The format stays 0.2, because no field changed.
+
+The three examples (shelf bracket, storage box, desk lamp) are invented. They name the
+layered assembly profile as a scene in which they can be placed, and they exclude
+simulation, as that profile does. The profile itself is unchanged at revision 0.2.0.
+
+Checks run with usd-core 26.08: 224 tests pass. In a scratch copy each repair was undone
+on its own (74 cases), and at least one test failed every time. The 25 scene and
+asset files of both example packages gave no false report of a missing file.
+`contract_check.py` gives the same reports for both examples as before. No Kit run.
+
+Contract version stays 0.4.0: no requirement changed. The definition section of
+SKILL.md was updated; UI metadata is unchanged. `python tools/sync_composition_skill.py`
+refreshed the manifest in this repository. The personal installation was left as it is,
+because this change is not reviewed. After the merge, run
+`python tools/sync_composition_skill.py --install`.
+
+Open: the owner questions in the [decision record](../DISCUSSION.md#decision-record);
+materials, variants and connection points in the definition; a writer and a search that
+use the definition.
+
+## 2026-12-24 — Profile follows Contract 0.4.0, asset definition draft 0.1
+
+This work was done locally on a separate branch and waits for the review of the
+repository owner before it is merged.
+
+The [layered assembly profile](../profiles/goodstart-layered-assembly.yaml) is now
+revision 0.2.0 under Contract 0.4.0. The reason for the old version, the review of
+each rule and the list of differences are in the
+[decision record](../DISCUSSION.md#decision-record). Format 0.1 and its keys are
+unchanged; only values and one check were added. Copies of revision 0.1.0 in other
+repositories keep their version until their owners update them.
+
+The first draft of the [asset definition](../profiles/README.md#asset-definition) added
+a schema, trial examples, `tools/asset_definition.py` and its tests. The entry above
+replaces its details.
+
+Checks run with usd-core 26.08: `contract_check.py` gives byte-identical reports for
+both examples before and after (01: 1 reject and 13 advice, 02: pass with 2 advice).
 
 ## 2026-12-22 — First headless contract checker (tools/contract_check.py 0.1.0)
 

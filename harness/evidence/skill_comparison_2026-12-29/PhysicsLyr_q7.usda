@@ -1,0 +1,38 @@
+#usda 1.0
+(
+    defaultPrim = "World"
+    doc = """Floor bolts of the stop blocks. body0 is empty: the joint holds the block to the world, because the floor is a static collider and not a rigid body.
+physics:localPos0 is therefore a world position and must follow the block placement in TransLyr.usda."""
+    metersPerUnit = 0.01
+    upAxis = "Z"
+)
+
+over "World"
+{
+    def Scope "Joints"
+    {
+        def PhysicsFixedJoint "StopBlock01_FloorBolt"
+        {
+            rel physics:body1 = </World/StopBlock01>
+            float physics:breakForce = 50000 (
+                doc = "kg*cm/s2 (stage unit 0.01 m) = 500 N. Recompute if metersPerUnit changes."
+            )
+            point3f physics:localPos0 = (-100, 0, 0)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+        }
+
+        def PhysicsFixedJoint "StopBlock02_FloorBolt"
+        {
+            rel physics:body1 = </World/StopBlock02>
+            float physics:breakForce = 50000 (
+                doc = "kg*cm/s2 (stage unit 0.01 m) = 500 N. Recompute if metersPerUnit changes."
+            )
+            point3f physics:localPos0 = (100, 0, 0)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+        }
+    }
+}

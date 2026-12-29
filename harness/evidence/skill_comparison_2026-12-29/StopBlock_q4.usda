@@ -1,0 +1,140 @@
+#usda 1.0
+(
+    defaultPrim = "StopBlock"
+    doc = "Steel stop block, 40 x 20 x 15 cm. Origin: bottom centre. Source ID pending from PLM."
+    kilogramsPerUnit = 1
+    metersPerUnit = 0.01
+    upAxis = "Z"
+)
+
+def Xform "StopBlock" (
+    prepend apiSchemas = ["SemanticsLabelsAPI:class", "PhysicsRigidBodyAPI"]
+    kind = "component"
+    variants = {
+        string Finish = "BareSteel"
+    }
+    prepend variantSets = "Finish"
+)
+{
+    token[] semantics:labels:class = ["stop_block"]
+
+    def Cube "Body" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+    )
+    {
+        float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+        double size = 1
+        rel material:binding:physics = </StopBlock/Physics/SteelContact>
+        double3 xformOp:scale = (40, 20, 15)
+        double3 xformOp:translate = (0, 0, 7.5)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+
+    def Scope "Looks"
+    {
+        def Material "BareSteel" (
+            customData = {
+                string previewMapping = "openpbr-preview revision 1"
+            }
+        )
+        {
+            token omni:simready:nonvisual:base = "steel"
+            token omni:simready:nonvisual:coating = "none"
+            color3f inputs:base_color = (0.56, 0.57, 0.58)
+            float inputs:base_metalness = 1
+            float inputs:specular_roughness = 0.4
+            token outputs:mtlx:surface.connect = </StopBlock/Looks/BareSteel/OpenPBR.outputs:out>
+            token outputs:surface.connect = </StopBlock/Looks/BareSteel/Surface.outputs:surface>
+
+            def Shader "OpenPBR"
+            {
+                uniform token info:id = "ND_open_pbr_surface_surfaceshader"
+                color3f inputs:base_color.connect = </StopBlock/Looks/BareSteel.inputs:base_color>
+                float inputs:base_metalness.connect = </StopBlock/Looks/BareSteel.inputs:base_metalness>
+                float inputs:specular_roughness.connect = </StopBlock/Looks/BareSteel.inputs:specular_roughness>
+                token outputs:out
+            }
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </StopBlock/Looks/BareSteel.inputs:base_color>
+                float inputs:metallic.connect = </StopBlock/Looks/BareSteel.inputs:base_metalness>
+                float inputs:roughness.connect = </StopBlock/Looks/BareSteel.inputs:specular_roughness>
+                token outputs:surface
+            }
+        }
+
+        def Material "YellowPaint" (
+            customData = {
+                string previewMapping = "openpbr-preview revision 1"
+            }
+        )
+        {
+            token omni:simready:nonvisual:base = "steel"
+            token omni:simready:nonvisual:coating = "paint"
+            color3f inputs:base_color = (0.9, 0.6, 0.02)
+            float inputs:base_metalness = 0
+            float inputs:specular_roughness = 0.45
+            token outputs:mtlx:surface.connect = </StopBlock/Looks/YellowPaint/OpenPBR.outputs:out>
+            token outputs:surface.connect = </StopBlock/Looks/YellowPaint/Surface.outputs:surface>
+
+            def Shader "OpenPBR"
+            {
+                uniform token info:id = "ND_open_pbr_surface_surfaceshader"
+                color3f inputs:base_color.connect = </StopBlock/Looks/YellowPaint.inputs:base_color>
+                float inputs:base_metalness.connect = </StopBlock/Looks/YellowPaint.inputs:base_metalness>
+                float inputs:specular_roughness.connect = </StopBlock/Looks/YellowPaint.inputs:specular_roughness>
+                token outputs:out
+            }
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </StopBlock/Looks/YellowPaint.inputs:base_color>
+                float inputs:metallic.connect = </StopBlock/Looks/YellowPaint.inputs:base_metalness>
+                float inputs:roughness.connect = </StopBlock/Looks/YellowPaint.inputs:specular_roughness>
+                token outputs:surface
+            }
+        }
+    }
+
+    def Scope "Physics"
+    {
+        # Solver-neutral base. The PhysX contribution comes in through the inherits arc.
+        def Material "SteelContact" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+            prepend inherits = </StopBlock/Physics/_SteelContact_PhysX>
+        )
+        {
+            # 7850 kg/m3 in kg per cubed stage unit (cm3)
+            float physics:density = 0.00785
+            float physics:dynamicFriction = 0.5
+            float physics:restitution = 0.1
+            float physics:staticFriction = 0.6
+        }
+
+        # PhysX only. Private to this asset, not an override point for consumers.
+        class "_SteelContact_PhysX" (
+            prepend apiSchemas = ["PhysxMaterialAPI"]
+        )
+        {
+            uniform token physxMaterial:frictionCombineMode = "min"
+        }
+    }
+
+    variantSet "Finish" = {
+        "BareSteel" {
+            over "Body"
+            {
+                rel material:binding = </StopBlock/Looks/BareSteel>
+            }
+        }
+        "YellowPaint" {
+            over "Body"
+            {
+                rel material:binding = </StopBlock/Looks/YellowPaint>
+            }
+        }
+    }
+}
