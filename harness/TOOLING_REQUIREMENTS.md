@@ -1,6 +1,6 @@
 # Deterministic tooling requirements
 
-**Draft 0.1. The capabilities below are planned, not implemented, except the first checker slice in [Contract checker 0.1.1](#contract-checker-011) and the [asset definition check](#asset-definition-check).**
+**Draft 0.1. The capabilities below are planned, not implemented, except the first checker slice in [Contract checker 0.2.0](#contract-checker-020) and the [asset definition check](#asset-definition-check).**
 
 The 0.1.1 example adds `tools/build_example.py`, a bounded author for a new fixture directory. It uses OpenUSD 26.08, refuses nonempty output, records files/hashes and reads back the five saved default entrypoints. This supplies preliminary fixture evidence for DT-01; it does not implement the general DT-01–09 core, enumerate inactive opinions, classify arbitrary scenes or certify the fixture. Example-specific JSON documents are draft inputs, not an accepted general schema.
 
@@ -20,9 +20,9 @@ We need repeatable scripts as the execution foundation. An LLM may explain findi
 
 These requirements elaborate CC-17 through CC-23. Future fixtures should include direct local opinions masking variants, parent/child placement, inactive branches, missing dependencies, referenced relative paths, animation ownership and conflicting destination fields. Tests are planned work requiring an implementation task; none are claimed here.
 
-## Contract checker 0.1.1
+## Contract checker 0.2.0
 
-`tools/contract_check.py` (0.1.0 on 2026-12-22, 0.1.1 on 2026-12-24) is the first slice of DT-03, DT-08 and DT-09: a read-only checker that turns precise contract rules into findings. Each finding names its rule, CC IDs, prim path and layer. It never writes USD. Ruleset pinned to contract 0.4.0; the report warns when the repository contract differs.
+`tools/contract_check.py` (0.1.0 on 2026-12-22, 0.1.1 on 2026-12-24, 0.2.0 on 2026-12-29) is the first slice of DT-03, DT-08 and DT-09: a read-only checker that turns precise contract rules into findings. Each finding names its rule, CC IDs, prim path and layer. It never writes USD. Ruleset pinned to contract 0.4.1; the report warns when the repository contract differs.
 
 **Decision: standalone usd-core module, not custom rules for `usd-validate`.** NVIDIA's `usd-validate` (PyPI 1.24.0, 2026-12-02, Apache-2.0 AND CC-BY-4.0) is the stated standalone successor of `omniverse-asset-validator`; it needs only OpenUSD, and custom rules subclass `BaseRule`, register with `@register_rule` and report through `_AddFailedCheck(message, at, requirement, suggestion)`. Facts read from its PyPI and authoring/migration pages on 2026-12-22; the package was not installed or run here. Reasons for the standalone core:
 
@@ -54,6 +54,17 @@ The rule functions keep `usd-validate`'s reporting shape (message, prim, require
 | CCK-50 | CC-20 | Role-shaped layer names use the CC-20 catalogue, the CC-01 file table (`OpinLYR`, `ConfigLyr`) or the CC-22 DATA sublayers; profile `contract_check.extra_roles` may declare more. A sublayer without a role name is advice (CC-25 resource; accept via `contract_check.resource_layers`) | none: a rename touches arcs and lock metadata |
 | CCK-51 | CC-26 | `SceneROOT_<Purpose>` scene entrypoints; no `Asset`/`ROOT` in a leaf name; `AssetROOT_` only on a layer with arcs (advice) | none |
 
+**Materials, physics and sensors (0.2.0).**
+
+| Rule | CC | Checks | Applies |
+|---|---|---|---|
+| CCK-60 | CC-10a | `outputs:mtlx:surface` leads to the OpenPBR node and `outputs:surface` to `UsdPreviewSurface`; each pair of the [mapping table](../profiles/openpbr-preview-mapping.json) shares one Material input or reads the same texture files | every Material below the default prim that the package defines. A reason in `contract_check.material_exceptions` (by prim path) turns its findings into advice |
+| CCK-61 | CC-10b | Sensor class on the look Material, attribute names and types, words in the pinned table, `base` present | types: always. `base` when `contract_check.nonvisual_sensors` is true. Words when `contract_check.nonvisual_tokens` holds the pinned table (lists `base`, `coating`, `attributes`), else advice |
+| CCK-62 | CC-10c | Look and contact values on separate Materials; no solver values in the layer block of the neutral base; a real physics material on each collider. Solver variant sets `PhysX`, `Newton`, `MuJoCo`: on the default prim, `Disabled` empty and default, `Enabled` with one payload, at most one active per stage. Each selection is tried in the session layer; it may show only its own solver's values on a physics material | separation and solver sets: always. A leaf for one solver may keep inline values with `contract_check.single_solver` (by prim path: `solver`, `reason`). Colliders when `contract_check.physics` is true |
+| CCK-63 | CC-20a | Sensor prims in SensorLyr or a leaf, their render product in RenderLyr, no SensorLyr opinion on a material, schema pinned | when `contract_check.sensor_types` lists the prim type names. The tool knows no type names itself; `sensor_schema` names the extension and version |
+
+None proposes a safe fix: values, classes and owners are the owner's decision. Materials beside the default prim are the direct-open preview and are not judged. Solver values are recognised by the attribute prefixes `physx`, `newton:` and `mjc:` and by applied schemas that start with `Physx`, `Newton` or `Mjc`. CCK-62 looks at them on physics materials only, not on colliders, bodies or scenes. A solver set inside an instance prototype is not switched. `newton:` values under MuJoCo are advice, because the SimReady matrix has no row for them. The payload of a solver set is not judged as an asset. SimReady metadata and payload paths (RV.002–RV.009) are not checked. Both examples have no sensors and no physics, so CCK-61 to CCK-63 ran on synthetic files only. On 2026-12-29 CCK-60 found the 16 example materials before their migration and none after it.
+
 **Files that cannot be read (0.1.1).** 0.1.0 stopped with exit 2 at the first such file inside the package. Now each one is a CCK-01 finding and the rest of the package is checked. An address with `://` that does not open is never a pass: run the checker where the server can be reached. Repair these findings first, because metadata, labels or a source ID can stand in the missing file. As long as such a file is missing, CCK-10 proposes no `defaultPrim` and CCK-21/22/23 do not judge a kind that can stand in it. A file inside a `.usdz` is listed with the hash of its package. An unreadable scene entrypoint still ends the run with exit 2, now with a plain message. Missing textures are not checked. `tools/test_contract_check.py` holds the tests.
 
 **First results (2026-12-22, usd-core 26.08).** Evidence in `harness/evidence/contract_check_2026-12-22/` (JSON, CSV, console text).
@@ -63,7 +74,7 @@ The rule functions keep `usd-validate`'s reporting shape (message, prim, require
 
 Negative checks on mutated scratch copies of both packages (not kept) produced the expected findings: composition error, defaultPrim, metersPerUnit, upAxis, scene kind, asset kind, a missing `group`, a repeated consumer kind, kind only below a payload, missing and capitalised labels, a missing source ID and an unknown role name. A defect inside an asset merges into one finding on the asset's layer, however many occurrences show it. The stage limit and a missing profile both exit 2. Not exercised: the CCK-10 single-root fix, CCK-51 rejects.
 
-**Not checked:** CC-33 ports and connections; occurrence labels contradicting type labels; `cc:role` layer metadata against file names (the examples use `Opinion` and `OpinionLyr` and tag DATA sublayers `DataLyr`); unselected variant contexts; transform and opinion ownership (CC-02/17–21); occurrence and physical-instance IDs; Kit or renderer behaviour. A pass is not conformance.
+**Not checked:** CC-33 ports and connections; occurrence labels contradicting type labels; `cc:role` layer metadata against file names (the examples use `Opinion` and `OpinionLyr` and tag DATA sublayers `DataLyr`); unselected variant contexts; normal maps, texture colour space and the recorded mapping difference of a material; whether a sensor is computed by the renderer or the physics engine; transform and opinion ownership (CC-02/17–21); occurrence and physical-instance IDs; Kit or renderer behaviour. A pass is not conformance.
 
 ## Asset definition check
 

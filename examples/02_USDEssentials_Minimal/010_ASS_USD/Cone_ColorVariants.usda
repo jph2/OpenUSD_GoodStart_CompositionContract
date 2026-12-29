@@ -70,55 +70,127 @@ def Xform "Asset" (
 
     def Scope "Looks"
     {
-        def Material "Red"
+        def Material "Red" (
+            customData = {
+                dictionary cc = {
+                    string fallbackDifference = "No OpenPBR feature outside the mapping is used. OpenPBR and UsdPreviewSurface are different shading models, so the two need not look identical."
+                    string materialMapping = "openpbr-preview/1"
+                }
+            }
+        )
         {
+            color3f inputs:base_color = (0.8, 0.08, 0.06)
+            float inputs:specular_roughness = 0.45
+            token outputs:mtlx:surface.connect = </Asset/Looks/Red/OpenPBR.outputs:out>
             token outputs:surface.connect = </Asset/Looks/Red/Surface.outputs:surface>
 
             def Shader "Surface"
             {
                 uniform token info:id = "UsdPreviewSurface"
-                color3f inputs:diffuseColor = (0.8, 0.08, 0.06)
-                float inputs:roughness = 0.45
+                color3f inputs:diffuseColor.connect = </Asset/Looks/Red.inputs:base_color>
+                float inputs:roughness.connect = </Asset/Looks/Red.inputs:specular_roughness>
                 token outputs:surface
+            }
+
+            def Shader "OpenPBR"
+            {
+                uniform token info:id = "ND_open_pbr_surface_surfaceshader"
+                color3f inputs:base_color.connect = </Asset/Looks/Red.inputs:base_color>
+                float inputs:specular_roughness.connect = </Asset/Looks/Red.inputs:specular_roughness>
+                token outputs:out
             }
         }
 
-        def Material "Blue"
+        def Material "Blue" (
+            customData = {
+                dictionary cc = {
+                    string fallbackDifference = "No OpenPBR feature outside the mapping is used. OpenPBR and UsdPreviewSurface are different shading models, so the two need not look identical."
+                    string materialMapping = "openpbr-preview/1"
+                }
+            }
+        )
         {
+            color3f inputs:base_color = (0.04, 0.22, 0.8)
+            float inputs:specular_roughness = 0.45
+            token outputs:mtlx:surface.connect = </Asset/Looks/Blue/OpenPBR.outputs:out>
             token outputs:surface.connect = </Asset/Looks/Blue/Surface.outputs:surface>
 
             def Shader "Surface"
             {
                 uniform token info:id = "UsdPreviewSurface"
-                color3f inputs:diffuseColor = (0.04, 0.22, 0.8)
-                float inputs:roughness = 0.45
+                color3f inputs:diffuseColor.connect = </Asset/Looks/Blue.inputs:base_color>
+                float inputs:roughness.connect = </Asset/Looks/Blue.inputs:specular_roughness>
                 token outputs:surface
+            }
+
+            def Shader "OpenPBR"
+            {
+                uniform token info:id = "ND_open_pbr_surface_surfaceshader"
+                color3f inputs:base_color.connect = </Asset/Looks/Blue.inputs:base_color>
+                float inputs:specular_roughness.connect = </Asset/Looks/Blue.inputs:specular_roughness>
+                token outputs:out
             }
         }
 
-        def Material "Yellow"
+        def Material "Yellow" (
+            customData = {
+                dictionary cc = {
+                    string fallbackDifference = "No OpenPBR feature outside the mapping is used. OpenPBR and UsdPreviewSurface are different shading models, so the two need not look identical."
+                    string materialMapping = "openpbr-preview/1"
+                }
+            }
+        )
         {
+            color3f inputs:base_color = (0.9, 0.72, 0.03)
+            float inputs:specular_roughness = 0.45
+            token outputs:mtlx:surface.connect = </Asset/Looks/Yellow/OpenPBR.outputs:out>
             token outputs:surface.connect = </Asset/Looks/Yellow/Surface.outputs:surface>
 
             def Shader "Surface"
             {
                 uniform token info:id = "UsdPreviewSurface"
-                color3f inputs:diffuseColor = (0.9, 0.72, 0.03)
-                float inputs:roughness = 0.45
+                color3f inputs:diffuseColor.connect = </Asset/Looks/Yellow.inputs:base_color>
+                float inputs:roughness.connect = </Asset/Looks/Yellow.inputs:specular_roughness>
                 token outputs:surface
+            }
+
+            def Shader "OpenPBR"
+            {
+                uniform token info:id = "ND_open_pbr_surface_surfaceshader"
+                color3f inputs:base_color.connect = </Asset/Looks/Yellow.inputs:base_color>
+                float inputs:specular_roughness.connect = </Asset/Looks/Yellow.inputs:specular_roughness>
+                token outputs:out
             }
         }
 
-        def Material "Green"
+        def Material "Green" (
+            customData = {
+                dictionary cc = {
+                    string fallbackDifference = "No OpenPBR feature outside the mapping is used. OpenPBR and UsdPreviewSurface are different shading models, so the two need not look identical."
+                    string materialMapping = "openpbr-preview/1"
+                }
+            }
+        )
         {
+            color3f inputs:base_color = (0.08, 0.55, 0.12)
+            float inputs:specular_roughness = 0.45
+            token outputs:mtlx:surface.connect = </Asset/Looks/Green/OpenPBR.outputs:out>
             token outputs:surface.connect = </Asset/Looks/Green/Surface.outputs:surface>
 
             def Shader "Surface"
             {
                 uniform token info:id = "UsdPreviewSurface"
-                color3f inputs:diffuseColor = (0.08, 0.55, 0.12)
-                float inputs:roughness = 0.45
+                color3f inputs:diffuseColor.connect = </Asset/Looks/Green.inputs:base_color>
+                float inputs:roughness.connect = </Asset/Looks/Green.inputs:specular_roughness>
                 token outputs:surface
+            }
+
+            def Shader "OpenPBR"
+            {
+                uniform token info:id = "ND_open_pbr_surface_surfaceshader"
+                color3f inputs:base_color.connect = </Asset/Looks/Green.inputs:base_color>
+                float inputs:specular_roughness.connect = </Asset/Looks/Green.inputs:specular_roughness>
+                token outputs:out
             }
         }
     }

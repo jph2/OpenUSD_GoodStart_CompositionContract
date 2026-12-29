@@ -1,0 +1,1 @@
+{"id": "DOCK", "metrics": {"metersPerUnit": 0.01, "upAxis": "Z"}, "ontology": {"taxonomies": {"class": "lowercase, one term"}, "source_id_authority": "plm", "source_id_kind": "type", "source_id_scope": "DOCK"}, "goals": ["visual", "lidar", "radar", "physics"], "solvers": ["PhysX", "Newton (planned)"], "contract_check": {"physics": true, "nonvisual_sensors": true}}

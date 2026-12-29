@@ -661,6 +661,16 @@
     "scope": "Sdf/Usd-authored kind, semantic label and provisional source-ID fields (contract 0.4.0); prior observations are historical, not revalidated",
     "tests": "USD read-back of model traversal, labels and source IDs only"
   },
+  "subsequent_openpbr_adoption": {
+    "changes": {
+      "examples/01_LayeredScene/010_ASS_USD/Cone.usda": "3527572a5c8c9f1d1dd27be18765dc25bd5ed9be60aaab4e28fa8161604deb30",
+      "examples/01_LayeredScene/010_ASS_USD/Cube.usda": "721d50296c6b62ec1b61e7b6d5e8a5122af3b855cd28647cae7762dd5f5bfbec"
+    },
+    "kit_acceptance": "pending",
+    "mapping": "profiles/openpbr-preview-mapping.json revision 1",
+    "scope": "OpenPBR route and shared Material inputs (CC-10a, contract 0.4.1) by tools/adopt_openpbr_materials.py; prior observations are historical, not revalidated",
+    "tests": "fallback values compared before and after; contract_check 0.2.0"
+  },
   "tests": "not run",
   "time": "default",
   "usd": [

@@ -1,0 +1,125 @@
+#usda 1.0
+(
+    defaultPrim = "Bracket"
+    metersPerUnit = 0.001
+    upAxis = "Z"
+)
+
+def Xform "Bracket" (
+    prepend apiSchemas = ["SemanticsLabelsAPI:class"]
+    doc = """L-shaped steel wall bracket, self-contained leaf (Composition Contract 0.4.1).
+Units mm, Z-up. Origin: bottom edge of the wall face, centred on the width. Wall plane Y = 0; the bracket extends to +Y.
+Variant set Finish: RedPaint (default), BareSteel.
+Fit for: visual placement; material labels for non-visual sensors (lidar), not yet run with a sensor.
+Not fit for: physics simulation, load calculation, manufacturing (no holes, welds or bend radii).
+OPEN: assetInfo sourceId is missing; the parts system must supply it (CC-27). Class term wall_bracket is unconfirmed (CC-32)."""
+    kind = "component"
+    variants = {
+        string Finish = "RedPaint"
+    }
+    prepend variantSets = "Finish"
+)
+{
+    uniform token[] semantics:labels:class = ["wall_bracket"]
+
+    def Mesh "Geometry" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 0
+        float3[] extent = [(-50, 0, 0), (50, 150, 200)]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 1, 9, 8, 1, 2, 10, 9, 2, 3, 11, 10, 3, 4, 12, 11, 4, 5, 13, 12, 5, 6, 14, 13, 6, 7, 15, 14, 7, 0, 8, 15, 8, 9, 12, 15, 9, 10, 11, 12, 15, 12, 13, 14, 7, 4, 1, 0, 4, 3, 2, 1, 6, 5, 4, 7]
+        rel material:binding = </Bracket/Looks/Finish>
+        normal3f[] normals = [(0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0)] (
+            interpolation = "faceVarying"
+        )
+        point3f[] points = [(-50, 0, 0), (-50, 6, 0), (-50, 150, 0), (-50, 150, 6), (-50, 6, 6), (-50, 6, 200), (-50, 0, 200), (-50, 0, 6), (50, 0, 0), (50, 6, 0), (50, 150, 0), (50, 150, 6), (50, 6, 6), (50, 6, 200), (50, 0, 200), (50, 0, 6)]
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Scope "Looks"
+    {
+        def Material "Finish" (
+            prepend apiSchemas = ["MaterialXConfigAPI"]
+            doc = """One material for both finishes; the Finish variant writes its inputs and its sensor coating.
+Mapping OpenPBR to UsdPreviewSurface: base_color to diffuseColor, base_metalness to metallic, specular_roughness to roughness (copied without conversion).
+Known difference: the two models shade metal edges and rough diffuse differently; not compared in a renderer.
+Colours and roughness are illustrative, linear values, not measured."""
+        )
+        {
+            uniform string config:mtlx:version = "1.39"
+            color3f inputs:base_color
+            float inputs:base_metalness
+            float inputs:specular_roughness
+            token omni:simready:nonvisual:base = "steel"
+            token omni:simready:nonvisual:coating
+            token[] omni:simready:nonvisual:attributes = ["none"]
+            token outputs:mtlx:surface.connect = </Bracket/Looks/Finish/OpenPBR.outputs:out>
+            token outputs:surface.connect = </Bracket/Looks/Finish/Preview.outputs:surface>
+
+            def Shader "OpenPBR"
+            {
+                uniform token info:id = "ND_open_pbr_surface_surfaceshader"
+                color3f inputs:base_color.connect = </Bracket/Looks/Finish.inputs:base_color>
+                float inputs:base_metalness.connect = </Bracket/Looks/Finish.inputs:base_metalness>
+                float inputs:specular_roughness.connect = </Bracket/Looks/Finish.inputs:specular_roughness>
+                token outputs:out
+            }
+
+            def Shader "Preview"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Bracket/Looks/Finish.inputs:base_color>
+                float inputs:metallic.connect = </Bracket/Looks/Finish.inputs:base_metalness>
+                float inputs:roughness.connect = </Bracket/Looks/Finish.inputs:specular_roughness>
+                token outputs:surface
+            }
+        }
+    }
+
+    variantSet "Finish" = {
+        "BareSteel" {
+            over "Looks"
+            {
+                over "Finish"
+                {
+                    color3f inputs:base_color = (0.56, 0.57, 0.58)
+                    float inputs:base_metalness = 1
+                    float inputs:specular_roughness = 0.35
+                    token omni:simready:nonvisual:coating = "none"
+                }
+            }
+        }
+        "RedPaint" {
+            over "Looks"
+            {
+                over "Finish"
+                {
+                    color3f inputs:base_color = (0.6, 0.02, 0.02)
+                    float inputs:base_metalness = 0
+                    float inputs:specular_roughness = 0.4
+                    token omni:simready:nonvisual:coating = "paint"
+                }
+            }
+        }
+    }
+}
+
+def Scope "Environment" (
+    doc = "Preview lighting for opening this file directly. Outside the default prim, so consumers do not receive it (CC-00a)."
+)
+{
+    def DomeLight "Dome"
+    {
+        float inputs:intensity = 500
+    }
+
+    def DistantLight "Key"
+    {
+        float inputs:angle = 1
+        float inputs:intensity = 2000
+        float3 xformOp:rotateXYZ = (50, 0, 150)
+        uniform token[] xformOpOrder = ["xformOp:rotateXYZ"]
+    }
+}

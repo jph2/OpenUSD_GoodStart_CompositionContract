@@ -1,10 +1,10 @@
 {
   "skill": "openusd-composition-contract",
-  "version": "0.4.0",
-  "contract_version": "0.4.0",
+  "version": "0.4.1",
+  "contract_version": "0.4.1",
   "source_repository": "https://github.com/jph2/OpenUSD_GoodStart_CompositionContract",
   "source_file": "CompositionContract.md",
-  "source_sha256": "31d63eb7eb699d237092bcabfeb7dc0857033acfa76feb3f4548e8ae50c9f940",
+  "source_sha256": "75bb9613c543208fd2361e267b16e8111c207900f62600223dcc5a0f6b7953b5",
   "hash_normalization": "UTF-8 without BOM, LF line endings",
   "reference_transform": "Generated notice; relative prose links rebased to repository main; contract prose and fenced examples retained",
   "rule_ids": [
@@ -28,6 +28,9 @@
     "CC-08a",
     "CC-09",
     "CC-10",
+    "CC-10a",
+    "CC-10b",
+    "CC-10c",
     "CC-11",
     "CC-12",
     "CC-13",
@@ -38,6 +41,7 @@
     "CC-18",
     "CC-19",
     "CC-20",
+    "CC-20a",
     "CC-21",
     "CC-22",
     "CC-23",
@@ -53,8 +57,8 @@
     "CC-33"
   ],
   "files_sha256": {
-    "SKILL.md": "d0e2b357d8dacab3952720ff23d6fa2001a0664021b3b461998a95bf30dcc8b0",
+    "SKILL.md": "6c1d7d6a21b70966772f93d75107c3f979672eb89b525974f93a6be2136b11a2",
     "agents/openai.yaml": "76a652a2202285ae4c78e46c94f126ed93a858dd3db38b4d46367b36b2653eca",
-    "references/CompositionContract.md": "846fbc449dfa8df53e88f12ee4dc590d26e538f33190af3efb26b2f6f945f2b1"
+    "references/CompositionContract.md": "a13944d9179ef5a297e7f07efe92c82f5a9eda92137e6c0bcde3a060cbfaa3a1"
   }
 }

@@ -329,3 +329,46 @@ cameraSettings. Widget Layers 1.9.3 invokes the former on SETTINGS_SAVING.
 Both fail when our helper sets the root's permissionToEdit false. The correction
 uses the active-root exception rather than patching installed host callbacks.
 No installed files changed; the updated helper has not yet been exercised on Save.
+
+## Material default and preview fallback (CC-10a) — 2026-12-28
+
+Bounded read of TutorialBuilder, at Jan's direction: `040_Practitioner/004_Research/07_Materials_PBR - RESEARCH_V01.md`
+(executive summary, sections 3, 5 and 6d) and unit 7.0 scripts `06_three_routes.py`,
+`08_preview_to_openpbr.py` and the listing `scripts/out/three_routes.usda`. The listing
+shows one Material with `outputs:mtlx:surface`, `outputs:mdl:surface` and
+`outputs:surface`, three shaders and one interface input `inputs:roughness`. The mapping
+script supplies the UsdPreviewSurface/OpenPBR input pairs used in CC-10a item 4.
+
+The research records MaterialX with OpenPBR plus a UsdPreviewSurface fallback as the
+portable default (NVIDIA OpenUSD Exchange SDK `definePbrMaterial`, SimReady materials) and
+states that Omniverse translates the MaterialX route to MDL. These claims were taken from
+that research and were not re-checked on the upstream pages for this change. The research
+also states that consumers of different terminals need not show the same appearance;
+CC-10a keeps that limit. No research text, script or USD file was copied here, and
+TutorialBuilder was not edited. The reference id Jan supplied
+(`2fffb9a0-1145-42d2-8725-4547989eb0c4`) could not be opened as an artifact, document or
+session and was not used.
+
+Jan then supplied `004_Research/07_Materials_PBR - HANDOFF_Sensors_Physics.md` (state
+2026-12-28), read in full. It marks each statement as measured on Kit 110.4.1 with `pxr`
+0.26, read in the docs, or open. Used for the boundary sentence of CC-10a: the SimReady
+non-visual attributes sit on the look Material, contact values on a separate physics
+material with `material:binding:physics`, and a measured ramp test in which the look did
+not change sliding. Its section 7 suggests further contract changes (sensor class and
+finish variants, neutral physics values with one overlay per solver, sensor prims in
+`SensorLyr`, render products in `RenderLyr`, acceptance checks `NVM.002`, `PMT.001` and
+`NEWTON.MAT.001`, a simulation-goal field). On Jan's request these were then drafted as CC-10b, CC-10c and CC-20a. The handoff is
+the only evidence for them: its upstream pages (SimReady, Isaac Sim, Kit sensor
+extensions, OpenUSD, Newton, MuJoCo) were not opened again here, and the handoff itself
+says that parts of the long Isaac Sim pages were read as summaries. The 48-entry class
+table and attribute lists were not copied; the rules point to the pinned upstream table.
+Requirement IDs `NVM.002`, `PMT.001` and `NEWTON.MAT.001` are named in the handoff and
+are not cited as rule text in the contract.
+
+On 2026-12-29 two SimReady Foundation pages (2026.10.0, shown as "latest") were read for
+CC-10c item 3: [multiple solvers](https://nvidia.github.io/simready-foundation/latest/guides/multiphysics_solvers.html)
+and the [runtime physics isolation matrix](https://nvidia.github.io/simready-foundation/latest/rules_and_reqs/core/runtime_variants/runtime-physics-isolation-matrix.html).
+They define the variant sets, payload paths, the empty `Disabled` option and the ban on
+foreign solver schemas (RV.001–RV.011). The matrix allows inherited Newton collision and
+mimic schemas under MuJoCo; it has no row for material APIs. The claim that MuJoCo reads
+`newton:` friction values comes from slide S30 and was not checked in the importer.

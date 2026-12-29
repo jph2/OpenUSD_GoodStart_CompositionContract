@@ -34,13 +34,15 @@ import re
 import sys
 import traceback
 from dataclasses import dataclass, field, asdict
+from contextlib import contextmanager
 from pathlib import Path
 
-CHECKER_VERSION = '0.1.1'
-RULESET_CONTRACT = '0.4.0'
+CHECKER_VERSION = '0.2.0'
+RULESET_CONTRACT = '0.4.1'
 REPORT_SCHEMA = 'cc-check-report/0.1'
 REPO = Path(__file__).resolve().parents[1]
 SEVERITY_ORDER = {'reject': 0, 'fix': 1, 'advice': 2}
+MATERIAL_MAPPING = REPO / 'profiles/openpbr-preview-mapping.json'   # CC-10a.4: the table is kept apart from the code
 
 # CC-20 role catalogue, the CC-01 file table (Opinion, ConfigLyr) and the section 19 DATA sublayers.
 ROLE_CATALOGUE = {
@@ -289,6 +291,8 @@ class Context:
                     if not target:
                         continue
                     self.edge(target)['arc_from'].add(str(here))
+                    if p.IsPrimVariantSelectionPath() and p.GetVariantSelection()[0] in SOLVERS:
+                        continue   # the values of one solver (CC-10c.3), not an asset with an identity of its own
                     if in_package(target, self.package) and target.suffix.startswith('.usd'):
                         if role_of(target)[0] is None:   # role-shaped targets are internal content layers
                             self.asset_paths.add(str(target))
@@ -619,6 +623,306 @@ def check_source_id(r, ctx, stage, role):
     return out
 
 
+# ---------------------------------------------------------------- materials, physics and sensors
+#
+# Profile block contract_check:
+#   material_exceptions  {material spec path: reason}   declared CC-10a exceptions
+#   nonvisual_sensors    true                           CC-10b applies; nonvisual_tokens is the pinned table
+#   physics              true                           CC-10c applies
+#   sensor_types         [prim type names]              CC-20a applies; sensor_schema names extension and version
+
+NONVISUAL = 'omni:simready:nonvisual:'
+NONVISUAL_TYPES = {'base': 'token', 'coating': 'token', 'attributes': 'token[]'}
+# Solver variant set (CC-10c.3) -> prefixes of its attributes and applied schemas (SimReady isolation matrix)
+SOLVERS = {'PhysX': ('physx', 'Physx'), 'Newton': ('newton:', 'Newton'), 'MuJoCo': ('mjc:', 'Mjc')}
+
+
+def delivered(stage, ctx, root=None):
+    """Prims below the default prim that this package defines, with their defining spec.
+
+    What stands beside the default prim is the direct-open preview (CC-00a, CC-01): no consumer receives it.
+    """
+    top = root or stage.GetDefaultPrim()
+    if not top or not top.IsValid():
+        return
+    local = local_layers(stage)
+    for prim in iter_prims(stage, top):
+        spec = defining_spec(prim, local)
+        if spec and spec.layer.realPath and in_package(layer_file(spec.layer), ctx.package):
+            yield prim, spec
+
+
+def has_physics_api(prim):
+    from pxr import UsdPhysics
+    return prim.HasAPI(UsdPhysics.MaterialAPI)
+
+
+def solver_opinions(spec):
+    """Attributes and applied schemas of each solver on one spec: {solver: [names]}."""
+    schemas = list_items(spec.GetInfo('apiSchemas')) if spec.HasInfo('apiSchemas') else []
+    found = {}
+    for solver, (attribute, schema) in SOLVERS.items():
+        names = [p.name for p in spec.properties if p.name.startswith(attribute)] + [n for n in schemas if n.startswith(schema)]
+        if names:
+            found[solver] = sorted(names)
+    return found
+
+
+@contextmanager
+def solver_selection(stage, holders, solver=None):
+    """Every solver variant set Disabled, except one. Written to the session layer and removed again."""
+    from pxr import Sdf, Usd
+    session = stage.GetSessionLayer()
+    before = Sdf.Layer.CreateAnonymous()
+    before.TransferContent(session)
+    try:
+        with Usd.EditContext(stage, session):
+            for path, names in holders.items():
+                for name in names:
+                    stage.GetPrimAtPath(path).GetVariantSet(name).SetVariantSelection('Enabled' if name == solver else 'Disabled')
+        yield
+    finally:
+        session.TransferContent(before)
+
+
+def check_solver_sets(r, ctx, stage, role):
+    """CC-10c.3: one variant set per solver, Disabled by default, one payload each, at most one solver active."""
+    from pxr import UsdShade
+    top = stage.GetDefaultPrim()
+    if not top or not top.IsValid():
+        return []
+    out, local = [], local_layers(stage)
+    holders = {p.GetPath(): names for p in iter_prims(stage, top)
+               if (names := [n for n in p.GetVariantSets().GetNames() if n in SOLVERS])}
+    active = {}
+    for path, names in holders.items():
+        for name in names:
+            if stage.GetPrimAtPath(path).GetVariantSet(name).GetVariantSelection() == 'Enabled':
+                active.setdefault(name, []).append(str(path))
+    if len(active) > 1:
+        out.append(finding(r, 'reject', '', rel(stage.GetRootLayer().realPath),
+                           f'{len(active)} solvers are active together: {", ".join(sorted(active))}; select at most one', evidence=active))
+
+    if role == 'asset':
+        single = ctx.options.get('single_solver', {}).get(str(top.GetPath()), {})
+        own = holders.get(top.GetPath(), [])
+        excepted = bool(single.get('reason')) and own == [single.get('solver')]
+        for path in holders:
+            prim = stage.GetPrimAtPath(path)
+            for spec in (s for s in prim.GetPrimStack() if id(s.layer) in local):
+                for name in (n for n in SOLVERS if n in spec.variantSets):
+                    out += solver_set_findings(r, spec, name, prim == top, excepted)
+        for name in own:
+            if str(top.GetPath()) in active.get(name, []) and not excepted:
+                out.append(finding(r, 'reject', str(top.GetPath()), rel(stage.GetRootLayer().realPath),
+                                   f'solver variant set "{name}" is Enabled by default; publish the asset with Disabled'))
+
+    materials = [p.GetPath() for p, _ in delivered(stage, ctx) if p.IsA(UsdShade.Material) and has_physics_api(p)]
+    base = set()
+    def opinions():
+        for path in materials:
+            for part in stage.GetPrimAtPath(path).GetPrimStack():
+                if role == 'scene' and id(part.layer) not in local:
+                    continue   # reported once, at the asset that holds it
+                for solver, names in solver_opinions(part).items():
+                    yield str(path), part, solver, names
+    with solver_selection(stage, holders):
+        for path, part, solver, names in opinions():
+            base.add((path, solver))
+            if not any(p.name.startswith('physics:') for p in part.properties):   # else reported as mixed into the base
+                out.append(finding(r, 'reject', path, rel(part.layer.realPath),
+                                   f'{solver} values {names} are active with no solver selected; put them behind the "{solver}" variant set'))
+    for selected in sorted({n for names in holders.values() for n in names}):
+        with solver_selection(stage, holders, selected):
+            for path, part, solver, names in opinions():
+                if solver == selected or (path, solver) in base:
+                    continue
+                open_case = (selected, solver) == ('MuJoCo', 'Newton')   # the SimReady matrix has no row for material values
+                out.append(finding(r, 'advice' if open_case else 'reject', path, rel(part.layer.realPath),
+                                   f'{solver} values {names} are active when {selected} is selected'
+                                   + ('; confirm that the pinned MuJoCo schema reads them' if open_case else '')))
+    return out
+
+
+def solver_set_findings(r, spec, name, on_default_prim, excepted):
+    """The authored shape of one solver variant set."""
+    out, where = [], rel(spec.layer.realPath)
+    def reject(text):
+        out.append(finding(r, 'reject', str(spec.path), where, f'solver variant set "{name}" {text}'))
+    variants = spec.variantSets[name].variants
+    if not on_default_prim:
+        reject('is not on the default prim of the asset')
+    if set(variants.keys()) != {'Disabled', 'Enabled'}:
+        reject(f'has the options {sorted(variants.keys())}; it needs Disabled and Enabled')
+    for option, variant in variants.items():
+        body = variant.primSpec
+        content = [*(p.name for p in body.properties), *(c.name for c in body.nameChildren), *body.variantSets.keys(),
+                   *(k for k in body.ListInfoKeys() if k not in ('specifier', 'typeName', 'payload', 'comment', 'documentation'))]
+        payloads = list_items(body.payloadList)
+        if option == 'Disabled' and (content or payloads):
+            reject('has content in Disabled; leave it empty')
+        if option == 'Enabled' and not excepted and (content or len(payloads) != 1 or not payloads[0].assetPath):
+            reject('must hold only one payload file in Enabled; inline values need a reason in contract_check.single_solver')
+    return out
+
+
+def terminal_shader(material, context):
+    """The shader behind one authored terminal, without the fallback to the universal terminal."""
+    from pxr import UsdShade
+    output = material.GetSurfaceOutput(context) if context else material.GetSurfaceOutput()
+    for attr in (output.GetValueProducingAttributes() if output else []):
+        if attr.GetPrim().IsA(UsdShade.Shader):
+            return UsdShade.Shader(attr.GetPrim())
+    return None
+
+
+def value_source(shader, name):
+    """Where a shader input takes its value from; None when nothing is authored."""
+    shader_input = shader.GetInput(name)
+    attrs = shader_input.GetValueProducingAttributes() if shader_input else []
+    if not attrs or attrs[0].GetPrim() == shader.GetPrim() and not attrs[0].HasAuthoredValue():
+        return None
+    return attrs[0]
+
+
+def upstream_files(prim, seen=None):
+    """Files that a shader network reads, from this node upwards."""
+    from pxr import Sdf, UsdShade
+    seen = set() if seen is None else seen
+    if prim.GetPath() in seen:
+        return set()
+    seen.add(prim.GetPath())
+    files = set()
+    for shader_input in UsdShade.ConnectableAPI(prim).GetInputs():
+        for attr in shader_input.GetValueProducingAttributes():
+            value = attr.Get()
+            if isinstance(value, Sdf.AssetPath) and value.path:
+                files.add(value.resolvedPath or value.path)
+            elif attr.GetPrim() != prim and attr.GetPrim().IsA(UsdShade.Shader):
+                files |= upstream_files(attr.GetPrim(), seen)
+    return files
+
+
+@rule('CCK-60', ('CC-10a',), 'both', 'Look material: OpenPBR in MaterialX plus a UsdPreviewSurface fallback, one set of values')
+def check_look_material(r, ctx, stage, role):
+    from pxr import UsdShade
+    mapping = json.loads(MATERIAL_MAPPING.read_text(encoding='utf-8'))
+    exceptions = ctx.options.get('material_exceptions', {})
+    out = []
+    for prim, spec in delivered(stage, ctx):
+        if not prim.IsA(UsdShade.Material):
+            continue
+        material, where, problems = UsdShade.Material(prim), rel(spec.layer.realPath), []
+        openpbr, preview = terminal_shader(material, 'mtlx'), terminal_shader(material, '')
+        if has_physics_api(prim) and not openpbr and not preview:
+            continue   # a physics material has no look (CC-10c)
+        for shader, node, terminal in ((openpbr, mapping['default_node'], 'outputs:mtlx:surface'),
+                                       (preview, mapping['fallback_node'], 'outputs:surface')):
+            have = shader.GetShaderId() if shader else None
+            if have != node:
+                problems.append(f'{terminal} leads to {have or "no shader"}; CC-10a needs {node}')
+        for name, other in mapping['inputs'].items() if not problems else ():
+            a, b = value_source(openpbr, name), value_source(preview, other)
+            if a is None and b is None or a and b and a == b and a.GetPrim() == prim:
+                continue
+            nodes = [x.GetPrim() for x in (a, b) if x and x.GetPrim() not in (prim, openpbr.GetPrim(), preview.GetPrim())]
+            if len(nodes) == 2 and upstream_files(nodes[0]) == upstream_files(nodes[1]) != set():
+                continue
+            problems.append(f'{name} and {other} do not share one source; publish the value once as an input of the '
+                            'Material and connect both shaders, or read the same texture')
+        reason = exceptions.get(str(spec.path))
+        for text in problems:
+            out.append(finding(r, 'advice' if reason else 'reject', spec.path, where,
+                               f'declared exception ({reason}): {text}' if reason else text))
+    return out
+
+
+@rule('CCK-61', ('CC-10b',), 'both', 'Sensor class on the look material: attribute types, required base, pinned table')
+def check_sensor_class(r, ctx, stage, role):
+    from pxr import UsdShade
+    required, table = ctx.options.get('nonvisual_sensors'), ctx.options.get('nonvisual_tokens')
+    out = []
+    for prim, spec in delivered(stage, ctx):
+        where = rel(spec.layer.realPath)
+        attrs = {a.GetName()[len(NONVISUAL):]: a for a in prim.GetAuthoredAttributes() if a.GetName().startswith(NONVISUAL)}
+        is_look = prim.IsA(UsdShade.Material) and not (has_physics_api(prim) and not terminal_shader(UsdShade.Material(prim), ''))
+        if attrs and not is_look:
+            out.append(finding(r, 'reject', spec.path, where, 'sensor class is not on the look Material (CC-10b.1)'))
+            continue
+        for name, attr in sorted(attrs.items()):
+            want = NONVISUAL_TYPES.get(name)
+            if not want:
+                out.append(finding(r, 'reject', spec.path, where, f'{attr.GetName()} is not a sensor attribute of CC-10b'))
+                continue
+            if str(attr.GetTypeName()) != want:
+                out.append(finding(r, 'reject', spec.path, where, f'{attr.GetName()} has type {attr.GetTypeName()}; it must be {want}'))
+                continue
+            value = attr.Get()
+            words = [str(w) for w in (value or [])] if want.endswith('[]') else [str(value)] if value else []
+            unknown = [w for w in words if table and w not in table.get(name, []) and w != 'none']
+            if unknown:
+                out.append(finding(r, 'reject', spec.path, where, f'{attr.GetName()} {unknown} is not in the table pinned in the profile'))
+        if is_look and required:
+            base = attrs['base'].Get() if 'base' in attrs else None
+            if not base or base == 'none':
+                out.append(finding(r, 'reject', spec.path, where, 'no sensor class (base); a sensor reads this material as unlabeled'))
+        if attrs and not table:
+            out.append(finding(r, 'advice', '', rel(ctx.profile_path),
+                               'sensor words were not compared: contract_check.nonvisual_tokens names no pinned table'))
+    return out
+
+
+@rule('CCK-62', ('CC-10c',), 'both', 'Physics material: separate from the look, solver-neutral base, one switchable solver, bound on each collider')
+def check_physics_material(r, ctx, stage, role):
+    from pxr import UsdPhysics, UsdShade
+    out = []
+    for prim, spec in delivered(stage, ctx):
+        where = rel(spec.layer.realPath)
+        if prim.IsA(UsdShade.Material) and has_physics_api(prim):
+            material = UsdShade.Material(prim)
+            if terminal_shader(material, '') or terminal_shader(material, 'mtlx'):
+                out.append(finding(r, 'reject', spec.path, where, 'one Material carries look and contact values; CC-10c needs a separate physics material'))
+            for part in prim.GetPrimStack():
+                solver = sorted(n for names in solver_opinions(part).values() for n in names)
+                if solver and any(p.name.startswith('physics:') for p in part.properties):
+                    out.append(finding(r, 'reject', part.path, rel(part.layer.realPath),
+                                       f'solver values {solver} stand in the solver-neutral base; give each solver its own contribution'))
+        if ctx.options.get('physics') and prim.HasAPI(UsdPhysics.CollisionAPI):
+            bound, _ = UsdShade.MaterialBindingAPI(prim).ComputeBoundMaterial('physics')
+            # Without a physics binding OpenUSD returns the look material here.
+            if not bound or not has_physics_api(bound.GetPrim()):
+                out.append(finding(r, 'reject', spec.path, where, 'collider has no physics material (material:binding:physics)'))
+    out += check_solver_sets(r, ctx, stage, role)
+    return out
+
+
+@rule('CCK-63', ('CC-20a',), 'both', 'Sensor prims in SensorLyr, their render products in RenderLyr, schema pinned')
+def check_sensor_owner(r, ctx, stage, role):
+    from pxr import UsdRender, UsdShade
+    types = set(ctx.options.get('sensor_types', []))
+    out, sensors = [], []
+    for prim, spec in delivered(stage, ctx):
+        where = rel(spec.layer.realPath)
+        layer_role = role_of(spec.layer.realPath)[0]
+        if str(prim.GetTypeName()) in types:
+            sensors.append(prim)
+            if layer_role not in (None, 'SensorLyr'):
+                out.append(finding(r, 'reject', spec.path, where, f'sensor prim is defined in {layer_role}; it belongs to the SensorLyr of its owner'))
+        if prim.IsA(UsdShade.Material):
+            for part in prim.GetPrimStack():
+                if role_of(part.layer.realPath)[0] == 'SensorLyr':
+                    out.append(finding(r, 'reject', part.path, rel(part.layer.realPath), 'SensorLyr writes on a material; the class belongs to the material\'s owner (CC-10b)'))
+    if sensors and not ctx.options.get('sensor_schema'):
+        out.append(finding(r, 'reject', '', rel(ctx.profile_path), 'profile has sensor prims but pins no contract_check.sensor_schema (extension and version)'))
+    paths = {p.GetPath() for p in sensors}
+    for prim in iter_prims(stage) if sensors else ():   # render products often stand beside the default prim
+        if prim.IsA(UsdRender.Product) and paths & set(UsdRender.Product(prim).GetCameraRel().GetForwardedTargets()):
+            spec = defining_spec(prim, local_layers(stage))
+            if spec and role_of(spec.layer.realPath)[0] not in (None, 'RenderLyr'):
+                out.append(finding(r, 'reject', spec.path, rel(spec.layer.realPath), f'render product of a sensor is defined in {role_of(spec.layer.realPath)[0]}; it belongs to RenderLyr'))
+    return out
+
+
 # ---------------------------------------------------------------- package (layer-name) rules
 
 @rule('CCK-50', ('CC-20',), 'package', 'Role layer names come from the role catalogue')
@@ -748,6 +1052,8 @@ def run(package, profile_path=None, entrypoints=None, scene_root_policy=None, ma
             'layers_outside_package': sorted(ctx.external),
             'rules': ['CC-33 ports and connections', 'occurrence labels contradicting type labels (CC-32)',
                       'cc:role layer metadata versus file name', 'variant contexts other than the saved selections',
+                      'materials outside the default prim, normal maps and texture colour space (CC-10a)',
+                      'mapping differences recorded with a material (CC-10a.8), sensor family (CC-20a.6)',
                       'Kit or renderer behaviour', 'CC-27 occurrence and physical-instance IDs'],
         },
     }

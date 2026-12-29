@@ -1,0 +1,125 @@
+#usda 1.0
+(
+    defaultPrim = "Bracket"
+    doc = """Steel wall bracket, self-contained leaf asset. Reference the default prim only; /Environment is preview light.
+Interface: centimetres, Y-up. Origin: centre of the bottom edge on the wall face. Wall plane is Z = 0, the horizontal plate extends to +Z.
+Public control: variant set Finish (RedPaint, BareSteel).
+Fit for: visual use and lidar material labelling (runtime not tested). Not fit for: physics simulation, load calculation, manufacturing.
+OPEN: source ID not supplied, so assetInfo sourceId is absent. Do not publish before the owner supplies it."""
+    metersPerUnit = 0.01
+    upAxis = "Y"
+)
+
+def Xform "Bracket" (
+    prepend apiSchemas = ["SemanticsLabelsAPI:class"]
+    kind = "component"
+    prepend variantSets = "Finish"
+    variants = {
+        string Finish = "RedPaint"
+    }
+)
+{
+    token[] semantics:labels:class = ["wall_bracket"]
+
+    def Mesh "Body" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 0
+        float3[] extent = [(-5, 0, 0), (5, 20, 15)]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 1, 2, 3, 0, 3, 4, 5, 6, 9, 8, 7, 6, 11, 10, 9, 0, 6, 7, 1, 1, 7, 8, 2, 2, 8, 9, 3, 3, 9, 10, 4, 4, 10, 11, 5, 5, 11, 6, 0]
+        rel material:binding = </Bracket/Looks/BracketSteel>
+        normal3f[] normals = [(-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 0, 1), (0, 1, 0), (0, 0, 1), (0, 1, 0), (0, 0, -1)] (
+            interpolation = "uniform"
+        )
+        point3f[] points = [(-5, 0, 0), (-5, 0, 15), (-5, 0.6, 15), (-5, 0.6, 0.6), (-5, 20, 0.6), (-5, 20, 0), (5, 0, 0), (5, 0, 15), (5, 0.6, 15), (5, 0.6, 0.6), (5, 20, 0.6), (5, 20, 0)]
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Scope "Looks"
+    {
+        def Material "BracketSteel" (
+            prepend apiSchemas = ["MaterialXConfigAPI"]
+            doc = """Finish values and lidar tokens are authored in the Finish variant branches.
+Both surfaces read the same inputs: base_color to diffuseColor, base_metalness to metallic, specular_roughness to roughness, specular_ior to ior.
+Known difference: UsdPreviewSurface uses a simpler reflection model, so bare steel can look different. Colours and roughness are provisional."""
+        )
+        {
+            uniform string config:mtlx:version = "1.39"
+            color3f inputs:base_color
+            float inputs:base_metalness
+            float inputs:specular_ior = 1.5
+            float inputs:specular_roughness
+            token outputs:mtlx:surface.connect = </Bracket/Looks/BracketSteel/OpenPBR.outputs:out>
+            token outputs:surface.connect = </Bracket/Looks/BracketSteel/PreviewSurface.outputs:surface>
+
+            def Shader "OpenPBR"
+            {
+                uniform token info:id = "ND_open_pbr_surface_surfaceshader"
+                color3f inputs:base_color.connect = </Bracket/Looks/BracketSteel.inputs:base_color>
+                float inputs:base_metalness.connect = </Bracket/Looks/BracketSteel.inputs:base_metalness>
+                float inputs:specular_ior.connect = </Bracket/Looks/BracketSteel.inputs:specular_ior>
+                float inputs:specular_roughness.connect = </Bracket/Looks/BracketSteel.inputs:specular_roughness>
+                token outputs:out
+            }
+
+            def Shader "PreviewSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Bracket/Looks/BracketSteel.inputs:base_color>
+                float inputs:ior.connect = </Bracket/Looks/BracketSteel.inputs:specular_ior>
+                float inputs:metallic.connect = </Bracket/Looks/BracketSteel.inputs:base_metalness>
+                float inputs:roughness.connect = </Bracket/Looks/BracketSteel.inputs:specular_roughness>
+                token outputs:surface
+            }
+        }
+    }
+
+    variantSet "Finish" = {
+        "BareSteel" {
+            over "Looks"
+            {
+                over "BracketSteel"
+                {
+                    color3f inputs:base_color = (0.56, 0.57, 0.58)
+                    float inputs:base_metalness = 1
+                    float inputs:specular_roughness = 0.35
+                    token[] omni:simready:nonvisual:attributes = ["none"]
+                    token omni:simready:nonvisual:base = "steel"
+                    token omni:simready:nonvisual:coating = "none"
+                }
+            }
+        }
+        "RedPaint" {
+            over "Looks"
+            {
+                over "BracketSteel"
+                {
+                    color3f inputs:base_color = (0.55, 0.02, 0.02)
+                    float inputs:base_metalness = 0
+                    float inputs:specular_roughness = 0.4
+                    token[] omni:simready:nonvisual:attributes = ["none"]
+                    token omni:simready:nonvisual:base = "steel"
+                    token omni:simready:nonvisual:coating = "paint"
+                }
+            }
+        }
+    }
+}
+
+def Xform "Environment"
+{
+    def DomeLight "Dome"
+    {
+        float inputs:intensity = 500
+    }
+
+    def DistantLight "Key"
+    {
+        float inputs:angle = 1
+        float inputs:intensity = 2000
+        float3 xformOp:rotateXYZ = (-40, 35, 0)
+        uniform token[] xformOpOrder = ["xformOp:rotateXYZ"]
+    }
+}
